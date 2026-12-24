@@ -49,6 +49,18 @@ async function setBadge(tabId, running) {
   }
 }
 
+const AUTO_STOP_PREFIX = 'autoStop:';
+
+function clearAutoStop(tabId) {
+  chrome.storage.session.remove(`${AUTO_STOP_PREFIX}${tabId}`).catch(() => {});
+}
+
+chrome.tabs.onRemoved.addListener((tabId) => clearAutoStop(tabId));
+chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
+  // A full reload or navigation is a fresh page: allow auto-enable again next time the popup opens.
+  if (changeInfo.status === 'loading' || changeInfo.url) clearAutoStop(tabId);
+});
+
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type !== 'capture-start') return false;
 

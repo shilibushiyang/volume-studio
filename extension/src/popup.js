@@ -5,6 +5,10 @@ const $ = (id) => document.getElementById(id);
 let settings = { ...DEFAULT_SETTINGS };
 let running = false;
 let starting = false;
+let activeTab = null;
+let activeTabId = null;
+
+const AUTO_STOP_PREFIX = 'autoStop:';
 
 const MODE_TEXT = {
   off: '等待开始',
@@ -100,24 +104,62 @@ function setMessage(text, ok = false) {
   el.className = `message${ok ? ' ok' : ''}`;
 }
 
-async function startOrStop() {
+async function getActiveTab() {
+  try {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    return tab ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function isSupportedPage(url) {
+  return /^https?:|^file:/i.test(url ?? '');
+}
+
+async function isAutoStartSuppressed(tabId) {
+  if (tabId == null) return false;
+  try {
+    const key = `${AUTO_STOP_PREFIX}${tabId}`;
+    const stored = await chrome.storage.session.get(key);
+    return stored[key] === true;
+  } catch {
+    return false;
+  }
+}
+
+async function setAutoStartSuppressed(tabId, suppressed) {
+  if (tabId == null) return;
+  try {
+    const key = `${AUTO_STOP_PREFIX}${tabId}`;
+    if (suppressed) await chrome.storage.session.set({ [key]: true });
+    else await chrome.storage.session.remove(key);
+  } catch {
+    // storage.session may be unavailable in older browsers; manual stop still works for this popup session.
+  }
+}
+
+async function startOrStop(options = {}) {
+  const auto = Boolean(options.auto);
   if (starting) return;
   if (running) {
     await send({ type: 'offscreen-stop' });
     running = false;
+    await setAutoStartSuppressed(activeTabId, true);
     setMessage('已停止，标签页已恢复原声。', true);
     render();
     return;
   }
 
   starting = true;
-  setMessage('正在接管当前标签页音频…');
+  await setAutoStartSuppressed(activeTabId, false);
+  setMessage(auto ? '正在自动接管当前标签页音频…' : '正在接管当前标签页音频…');
   render();
   try {
     const res = await send({ type: 'capture-start', settings });
     if (!res?.ok) throw new Error(res?.error || '启动失败');
     running = true;
-    setMessage('处理中：正常播放即可生效。', true);
+    setMessage(auto ? '已自动启用当前标签页，可随时手动停止。' : '处理中：正常播放即可生效。', true);
   } catch (error) {
     running = false;
     setMessage(`启动失败：${String(error?.message ?? error)}`);
@@ -171,27 +213,47 @@ async function poll() {
   try {
     const res = await send({ type: 'offscreen-get-state' });
     if (res?.ok && res.state) {
-      running = Boolean(res.state.running);
-      render(res.state);
-    } else if (!starting) {
+      const forThisTab = Boolean(res.state.running) && (activeTabId == null || res.state.tabId === activeTabId);
+      running = forThisTab;
+      render(forThisTab ? res.state : null);
+      return res.state;
+    }
+    if (!starting) {
+      running = false;
       render(null);
     }
   } catch {
     // offscreen not created yet
-    if (!starting) render(null);
+    if (!starting) {
+      running = false;
+      render(null);
+    }
   }
+  return null;
 }
 
 function bindButtons() {
-  $('toggleCapture').addEventListener('click', startOrStop);
+  $('toggleCapture').addEventListener('click', () => startOrStop());
 }
 
 async function init() {
   bindControls();
   bindButtons();
+  activeTab = await getActiveTab();
+  activeTabId = activeTab?.id ?? null;
   await loadSettings();
   render();
   await poll();
+
+  // Auto-enable on popup open. Clicking the toolbar icon is the user gesture that lets
+  // the browser grant tabCapture; no second click on the start button is needed.
+  if (!running && settings.enabled && activeTab && activeTabId != null && isSupportedPage(activeTab.url)) {
+    if (await isAutoStartSuppressed(activeTabId)) {
+      setMessage('当前标签页已手动停止；需要时点击上方按钮重新启用。', true);
+    } else {
+      await startOrStop({ auto: true });
+    }
+  }
   setInterval(poll, 250);
 }
 
