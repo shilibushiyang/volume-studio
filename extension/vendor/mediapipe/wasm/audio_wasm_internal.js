@@ -147,7 +147,15 @@ if (ENVIRONMENT_IS_WEB || ENVIRONMENT_IS_WORKER) {
 
 var out = console.log.bind(console);
 
-var err = console.error.bind(console);
+var rawErr = console.error.bind(console);
+var err = function () {
+  var text = Array.prototype.join.call(arguments, ' ');
+  if (/^\s*(INFO|WARNING):/i.test(text)) {
+    console.log.apply(console, arguments);
+    return;
+  }
+  rawErr.apply(console, arguments);
+};
 
 // end include: shell.js
 // include: preamble.js
