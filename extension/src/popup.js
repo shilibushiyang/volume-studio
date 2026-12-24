@@ -136,8 +136,9 @@ function render(state = null) {
 
   if (!state) return;
 
-  const inDb = rmsToDb(state.rms);
+  const inDb = rmsToDb(state.sourceRms ?? state.rms);
   const outDb = rmsToDb(state.outputRms);
+  const balancedDb = rmsToDb(state.rms);
   $('inputDb').textContent = fmtDb(inDb);
   $('outputDb').textContent = fmtDb(outDb);
   $('inputBar').style.width = `${Math.max(0, Math.min(100, (inDb + 80) / 80 * 100))}%`;
@@ -163,7 +164,7 @@ function render(state = null) {
   }
 
   $('debug').textContent =
-    `入 ${fmtDb(inDb)} · 出 ${fmtDb(outDb)} · ctx:${state.audioContextState ?? '-'} · ${state.sampleRate ?? '-'}Hz · track:${state.trackState ?? '-'} · pcm:${state.pcmBlocks ?? 0} · 推理:${state.inferenceMs ?? 0}ms · top:${state.detectionTop || '-'}`;
+    `入 ${fmtDb(inDb)} · 平 ${fmtDb(balancedDb)} · 出 ${fmtDb(outDb)} · ctx:${state.audioContextState ?? '-'} · ${state.sampleRate ?? '-'}Hz · track:${state.trackState ?? '-'} · pcm:${state.pcmBlocks ?? 0} · 推理:${state.inferenceMs ?? 0}ms · top:${state.detectionTop || '-'}`;
 }
 
 async function poll() {

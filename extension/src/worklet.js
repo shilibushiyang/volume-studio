@@ -77,7 +77,8 @@ class DuckerProcessor extends AudioWorkletProcessor {
     const output = outputs[0];
     if (!input || input.length === 0 || !output || output.length === 0) return true;
 
-    const chCount = Math.min(input.length, output.length);
+    const inCount = input.length;
+    const outCount = output.length;
     const frames = output[0].length;
     const target = this.currentTarget();
     const attack = target < this.gain;
@@ -86,11 +87,12 @@ class DuckerProcessor extends AudioWorkletProcessor {
     for (let i = 0; i < frames; i += 1) {
       this.gain = target + (this.gain - target) * coef;
       let mono = 0;
-      for (let ch = 0; ch < chCount; ch += 1) mono += input[ch][i];
-      mono /= chCount;
+      for (let ch = 0; ch < inCount; ch += 1) mono += input[ch][i];
+      mono /= inCount;
 
-      for (let ch = 0; ch < chCount; ch += 1) {
-        output[ch][i] = input[ch][i] * this.gain;
+      for (let ch = 0; ch < outCount; ch += 1) {
+        const srcCh = ch < inCount ? ch : (inCount === 1 ? 0 : ch % inCount);
+        output[ch][i] = input[srcCh][i] * this.gain;
       }
 
       this.emitPcm(mono);

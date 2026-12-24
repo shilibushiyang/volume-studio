@@ -15,6 +15,7 @@ const state = {
   error: null,
   tabId: null,
   rms: 0,
+  sourceRms: 0,
   outputRms: 0,
   gain: 1,
   mode: 'off',
@@ -37,6 +38,9 @@ const state = {
 let ctx = null;
 let stream = null;
 let sourceNode = null;
+let sourceAnalyser = null;
+let sourceAnalyserSink = null;
+let sourceTimeBuf = null;
 let makeupNode = null;
 let compressorNode = null;
 let workletNode = null;
@@ -175,9 +179,20 @@ function tick() {
   const m = computeMode();
   state.gain = m.gain;
   state.mode = m.mode;
-  state.balanceReduction = compressorNode ? compressorNode.reduction : 0;
+  state.balanceReduction = (state.settings.enabled && state.settings.balanceEnabled && compressorNode) ? compressorNode.reduction : 0;
   state.audioContextState = ctx?.state ?? null;
   state.sampleRate = ctx?.sampleRate ?? null;
+  if (sourceAnalyser) {
+    if (!sourceTimeBuf || sourceTimeBuf.length !== sourceAnalyser.fftSize) {
+      sourceTimeBuf = new Float32Array(sourceAnalyser.fftSize);
+    }
+    sourceAnalyser.getFloatTimeDomainData(sourceTimeBuf);
+    let sum = 0;
+    for (let i = 0; i < sourceTimeBuf.length; i += 1) sum += sourceTimeBuf[i] * sourceTimeBuf[i];
+    state.sourceRms = Math.sqrt(sum / sourceTimeBuf.length);
+  } else {
+    state.sourceRms = 0;
+  }
   const track = stream?.getAudioTracks?.()[0];
   state.trackState = track ? track.readyState : null;
   classifyOnce();
@@ -189,6 +204,7 @@ function cleanup(reason = 'stopped') {
   state.error = null;
   state.stoppedReason = reason;
   state.rms = 0;
+  state.sourceRms = 0;
   state.outputRms = 0;
   state.gain = 1;
   state.balanceReduction = 0;
@@ -205,10 +221,15 @@ function cleanup(reason = 'stopped') {
   try { workletNode?.disconnect(); } catch {}
   try { compressorNode?.disconnect(); } catch {}
   try { makeupNode?.disconnect(); } catch {}
+  try { sourceAnalyserSink?.disconnect(); } catch {}
+  try { sourceAnalyser?.disconnect(); } catch {}
   try { sourceNode?.disconnect(); } catch {}
   workletNode = null;
   compressorNode = null;
   makeupNode = null;
+  sourceAnalyserSink = null;
+  sourceAnalyser = null;
+  sourceTimeBuf = null;
   sourceNode = null;
   if (stream) {
     for (const t of stream.getTracks()) {
@@ -239,6 +260,17 @@ async function startCapture(streamId, tabId, rawSettings) {
     await ctx.audioWorklet.addModule(chrome.runtime.getURL('src/worklet.js'));
 
     sourceNode = ctx.createMediaStreamSource(stream);
+    // Passive pre-balance tap so the popup's “原声音量” reflects the captured tab audio itself.
+    sourceAnalyser = ctx.createAnalyser();
+    sourceAnalyser.fftSize = 2048;
+    sourceAnalyser.smoothingTimeConstant = 0;
+    sourceAnalyserSink = ctx.createGain();
+    sourceAnalyserSink.gain.value = 0;
+    sourceNode.connect(sourceAnalyser);
+    sourceAnalyser.connect(sourceAnalyserSink);
+    sourceAnalyserSink.connect(ctx.destination);
+    sourceTimeBuf = new Float32Array(sourceAnalyser.fftSize);
+
     makeupNode = ctx.createGain();
     compressorNode = ctx.createDynamicsCompressor();
     workletNode = new AudioWorkletNode(ctx, 'ducker', {
