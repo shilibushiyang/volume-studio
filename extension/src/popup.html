@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=360, initial-scale=1" />
+    <title>音量平衡和私人音效控制</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>音量平衡和私人音效控制</h1>
+        <p class="sub">当前标签页实时处理 · 本机运行 · 不上传音频</p>
+      </div>
+      <span id="statusPill" class="pill">未开始</span>
+    </header>
+
+    <button id="toggleCapture" class="primary">开始处理当前标签页</button>
+
+    <section class="card">
+      <div class="card-head">
+        <b>标签页静音</b>
+        <button id="muteToggle" class="icon-btn" type="button" title="一键静音当前标签页" aria-label="一键静音当前标签页" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="22" y1="9" x2="16" y2="15"></line>
+            <line x1="16" y1="9" x2="22" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="meter-row"><span>原声音量</span><b id="inputDb">-∞ dB</b></div>
+      <div class="bar"><div id="inputBar" class="bar-fill"></div></div>
+      <div class="meter-row"><span>处理后音量</span><b id="outputDb">-∞ dB</b></div>
+      <div class="bar"><div id="outputBar" class="bar-fill out"></div></div>
+      <div class="stat-row"><span id="modeText">等待开始</span><b id="gainText">当前增益 1.00×</b></div>
+      <div class="stat-row"><span id="detectText">未开始处理</span><b id="reductionText">压缩量 0.0 dB</b></div>
+    </section>
+
+    <section class="card">
+      <label class="switch-row">
+        <span>
+          <b>标签页音量平衡</b>
+          <small>响的压一点、轻的补一点，让整体音量更平稳</small>
+        </span>
+        <input id="balanceEnabled" type="checkbox" checked />
+      </label>
+      <div class="field">
+        <div class="field-head"><span>音量上限（压缩点）</span><b id="ceilingValue">-16 dB</b></div>
+        <input id="ceilingDb" type="range" min="-24" max="0" step="2" value="-16" />
+        <div class="scale"><span>-24 dB</span><span>-18</span><span>-12</span><span>-6</span><span>0 dB</span></div>
+      </div>
+      <div class="field">
+        <div class="field-head"><span>小声提升</span><b id="boostValue">+6 dB</b></div>
+        <input id="boostDb" type="range" min="0" max="12" step="3" value="6" />
+        <div class="scale"><span>0 dB</span><span>+3</span><span>+6</span><span>+9</span><span>+12 dB</span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <label class="switch-row">
+        <span>
+          <b>自动笑声检测与压制</b>
+          <small>只压典型笑声与夸张音效，普通说话等声音宽松放过</small>
+        </span>
+        <input id="laughterEnabled" type="checkbox" checked />
+      </label>
+
+      <div class="field">
+        <div class="field-head"><span>压制强度</span><b id="attenuationValue">-70 dB</b></div>
+        <input id="attenuationDb" type="range" min="30" max="90" step="10" value="70" />
+        <div class="scale scale-4"><span>轻 -30 dB</span><span>-50</span><span>-70</span><span>-90 接近静音</span></div>
+      </div>
+    </section>
+
+    <p id="message" class="message"></p>
+    <p id="debug" class="debug"></p>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

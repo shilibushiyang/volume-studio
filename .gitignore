@@ -1,0 +1,23 @@
+# Local virtual environment and private test material (never commit)
+.venv-audio/
+reference-source/
+samples/
+scripts/
+store-assets/
+app/
+dist/
+
+# Local build artifacts and caches
+__pycache__/
+*.py[cod]
+*.log
+*.tmp
+.gradle/
+build/
+node_modules/
+
+# IDE and OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

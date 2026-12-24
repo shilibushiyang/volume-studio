@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>音量平衡和私人音效控制 · Edge 扩展</title>
+<style>
+  :root { --ink:#0b2b2f; --muted:#547075; --teal:#0f766e; --teal-dark:#0b5f59; --mint:#ccfbf1; --line:#d8e9e7; --bg:#f3faf9; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin:0; color:var(--ink); font:16px/1.75 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; background:var(--bg); }
+  a { color: var(--teal); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  header.hero { background: linear-gradient(135deg, #092f33 0%, #0f766e 100%); color:#fff; padding: 58px 0 42px; }
+  .hero-grid { display:grid; grid-template-columns: 1.05fr .95fr; gap: 42px; align-items:center; }
+  .brand { display:flex; align-items:center; gap:14px; margin-bottom: 22px; }
+  .brand img { width:64px; height:64px; border-radius:16px; box-shadow: 0 8px 24px rgba(0,0,0,.22); }
+  .brand span { font-weight:700; letter-spacing:.5px; color:var(--mint); }
+  h1 { font-size: clamp(30px, 4.4vw, 48px); line-height:1.2; margin: 0 0 16px; letter-spacing:.5px; }
+  .lead { font-size: 18px; color:#d5fbf4; margin: 0 0 28px; max-width: 560px; }
+  .actions { display:flex; flex-wrap:wrap; gap:12px; margin-bottom: 18px; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; padding: 12px 22px; border-radius: 999px; text-decoration:none; font-weight:700; font-size:15px; background:#fff; color:var(--teal-dark); }
+  .btn.ghost { background: rgba(255,255,255,.12); color:#fff; border:1px solid rgba(255,255,255,.35); }
+  .hero-note { font-size: 13px; color:#b8eee7; margin: 0; }
+  .shot { border-radius: 18px; overflow:hidden; box-shadow: 0 24px 60px rgba(0,0,0,.32); border: 1px solid rgba(255,255,255,.18); background:#092f33; }
+  .shot img { display:block; width:100%; height:auto; }
+  main { padding: 54px 0 30px; }
+  .section-title { font-size: 26px; margin: 0 0 8px; }
+  .section-sub { color:var(--muted); margin: 0 0 26px; }
+  .cards { display:grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius: 16px; padding: 22px 20px; box-shadow: 0 8px 24px rgba(15,47,51,.04); }
+  .card .ico { width:40px; height:40px; border-radius:12px; background:#e6f7f5; color:var(--teal); display:flex; align-items:center; justify-content:center; font-weight:800; margin-bottom: 12px; }
+  .card h3 { margin: 0 0 6px; font-size: 17px; }
+  .card p { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.65; }
+  .steps { display:grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 18px; }
+  .step { background:#fff; border:1px solid var(--line); border-radius: 16px; padding: 20px; }
+  .step b { display:inline-flex; width:28px; height:28px; border-radius:50%; background:var(--teal); color:#fff; align-items:center; justify-content:center; font-size:14px; margin-bottom: 8px; }
+  .step h3 { margin: 0 0 4px; font-size: 16px; }
+  .step p { margin: 0; font-size: 14px; color:var(--muted); }
+  .panel { background:#fff; border:1px solid var(--line); border-radius: 18px; padding: 26px 28px; margin-top: 22px; }
+  .panel h3 { margin: 0 0 8px; font-size: 18px; }
+  .panel p, .panel li { color:#365257; font-size: 14.5px; }
+  .panel ul { margin: 8px 0 0; padding-left: 1.2em; }
+  .two { display:grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .tag { display:inline-block; background:#e6f7f5; color:var(--teal-dark); border-radius:999px; padding: 3px 10px; font-size: 12px; font-weight:700; margin-bottom: 8px; }
+  footer { border-top:1px solid var(--line); margin-top: 46px; padding: 24px 0 38px; color:var(--muted); font-size: 13.5px; }
+  footer .wrap { display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
+  @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; gap: 28px; } .cards { grid-template-columns: repeat(2, 1fr); } .steps { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .wrap { padding: 0 16px; } header.hero { padding: 36px 0 30px; } .cards, .two { grid-template-columns: 1fr; } .panel { padding: 20px; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="brand">
+        <img src="logo-300.png" alt="音量平衡和私人音效控制图标">
+        <span>volume-studio · v0.2.4</span>
+      </div>
+      <h1>音量平衡和<br>私人音效控制</h1>
+      <p class="lead">网页视频实时音量平衡：普通声平稳，典型笑声与夸张音效自动压到接近静音。全部在本机处理，不录音、不保存、不上传。</p>
+      <div class="actions">
+        <a class="btn" id="releaseLink" href="https://github.com/">下载扩展</a>
+        <a class="btn ghost" id="repoLink" href="https://github.com/">查看源码</a>
+      </div>
+      <p class="hero-note">Edge / Chromium Manifest V3 · 需在 edge://extensions 中加载解压后的扩展目录</p>
+    </div>
+    <div class="shot">
+      <img src="screenshot-1280x800.png" alt="音量平衡和私人音效控制弹窗界面与功能说明">
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <h2 class="section-title">四个核心能力</h2>
+  <p class="section-sub">只做增益、动态、响度与时间轴音量自动化，不变调、不变速。</p>
+  <section class="cards">
+    <article class="card">
+      <div class="ico">静</div>
+      <h3>标签页静音</h3>
+      <p>一键静音当前标签页，再点一次恢复，不影响其他标签页和系统声音。</p>
+    </article>
+    <article class="card">
+      <div class="ico">衡</div>
+      <h3>标签页音量平衡</h3>
+      <p>响的压一点、轻的补一点；音量上限与小声提升均按常用 dB 刻度可调。</p>
+    </article>
+    <article class="card">
+      <div class="ico">笑</div>
+      <h3>自动笑声检测与压制</h3>
+      <p>本地 YAMNet 模型只针对典型笑声与夸张音效，普通说话和音乐宽松放过。</p>
+    </article>
+    <article class="card">
+      <div class="ico">私</div>
+      <h3>本机处理</h3>
+      <p>音频只在浏览器内存中实时处理；无网络请求、无追踪、不使用远程代码。</p>
+    </article>
+  </section>
+
+  <h2 class="section-title" style="margin-top:46px;">三步开始使用</h2>
+  <section class="steps">
+    <div class="step">
+      <b>1</b>
+      <h3>下载并解压</h3>
+      <p>从 GitHub Releases 下载扩展压缩包，解压到本地文件夹。</p>
+    </div>
+    <div class="step">
+      <b>2</b>
+      <h3>加载扩展</h3>
+      <p>打开 <code>edge://extensions</code>，开启开发人员模式，加载解压缩的扩展。</p>
+    </div>
+    <div class="step">
+      <b>3</b>
+      <h3>开始处理</h3>
+      <p>在播放视频的普通网页点击扩展图标，再点“开始处理当前标签页”。</p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <span class="tag">使用提示</span>
+    <h3>刷新或关闭页面后，需要重新点击开始</h3>
+    <p>由于浏览器对标签页音频捕获的安全要求，首次开始处理必须由你真实点击触发。同一标签页内切换视频或连播会保持处理；整页刷新、关闭标签页或音轨结束后，重新点击“开始处理当前标签页”即可。浏览器内部页面（edge://、chrome://）无法使用。</p>
+  </section>
+
+  <div class="two" style="margin-top:18px;">
+    <section class="panel">
+      <span class="tag">检测策略</span>
+      <h3>宽松放过普通声音，只压典型笑声</h3>
+      <ul>
+        <li>Speech / Music 强主导时忽略弱分，避免正常解说被误压；</li>
+        <li>800 ms 内至少 2 次命中，或连续 2 次强命中才触发；</li>
+        <li>强典型笑声后，无人声纯音乐最多延续压制 15 秒；</li>
+        <li>可随时关闭“自动笑声检测与压制”或停止处理恢复原声。</li>
+      </ul>
+    </section>
+    <section class="panel">
+      <span class="tag">隐私与许可</span>
+      <h3>不收集数据 · 禁止商用转售</h3>
+      <ul>
+        <li>音频不录音、不保存、不上传；仅本机保存开关与滑条设置；</li>
+        <li>权限仅用于当前标签页音频捕获与本地处理；</li>
+        <li>代码采用 PolyForm Noncommercial 1.0.0，禁止未经许可的商业转售或收费分发；</li>
+        <li><a href="privacy.html">查看完整隐私政策 →</a></li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>音量平衡和私人音效控制（volume-studio）· v0.2.4</span>
+    <span><a href="privacy.html">隐私政策</a> · <a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">回到顶部</a></span>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var host = location.hostname;
+    if (host && host.endsWith('.github.io')) {
+      var user = host.slice(0, -'.github.io'.length);
+      var repo = location.pathname.split('/').filter(Boolean)[0];
+      if (user && repo) {
+        var base = 'https://github.com/' + user + '/' + repo;
+        document.getElementById('repoLink').href = base;
+        document.getElementById('releaseLink').href = base + '/releases';
+      }
+    }
+  })();
+</script>
+</body>
+</html>
