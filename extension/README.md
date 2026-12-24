@@ -48,4 +48,4 @@
 
 ## 许可证
 
-本项目源码采用 PolyForm Noncommercial License 1.0.0：允许个人学习、研究等非商业用途，禁止未经书面许可的商业转售、收费分发或打包上架。完整条款见仓库根目录 `LICENSE`；商业授权请通过 GitHub 仓库 Issues 联系维护者。第三方组件（MediaPipe、YAMNet 等）遵循各自许可，见 `vendor/mediapipe/LICENSE` 与 `NOTICE`。
+本项目源码采用 PolyForm Noncommercial License 1.0.0：允许个人学习、研究等非商业用途，禁止未经书面许可的商业转售、收费分发或打包上架。完整条款见本目录 `LICENSE`（与仓库根目录一致）；商业授权请通过 GitHub 仓库 Issues 联系维护者。第三方组件（MediaPipe、YAMNet 等）遵循各自许可，见 `vendor/mediapipe/LICENSE` 与 `NOTICE`。
