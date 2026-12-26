@@ -1,4 +1,5 @@
 # Local virtual environment and private test material (never commit)
+.venv/
 .venv-audio/
 reference-source/
 samples/
@@ -21,3 +22,10 @@ node_modules/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Desktop edition local state / user examples
+desktop/设置.json
+desktop/desktop-selftest.json
+desktop/desktop-engine-test.json
+desktop/典例/*
+!desktop/典例/说明.txt

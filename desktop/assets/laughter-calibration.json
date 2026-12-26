@@ -1,0 +1,61 @@
+{
+  "version": 3,
+  "created": "2026-12-24",
+  "method": "YAMNet 521-class score groups calibrated on 22 private-laugh WAVs; weak target scores under dominant Speech/Music are ignored; triggers require short confirmation; musicExtension only follows a strong event peak (>0.30) and keeps ducking through a pure-music (high Music, near-zero Speech) passage capped at 15s.",
+  "positiveSamples": 22,
+  "groups": [
+    {
+      "name": "laughter",
+      "names": ["Laughter", "Giggle", "Baby laughter", "Belly laugh", "Snicker", "Chuckle, chortle"]
+    },
+    {
+      "name": "laugh_like_animal_bleat",
+      "names": ["Goat", "Bleat", "Duck", "Quack", "Goose", "Honk", "Frog", "Croak", "Pig", "Oink", "Squeal"]
+    }
+  ],
+  "threshold": 0.04,
+  "holdMs": 1500,
+  "speechGuard": {
+    "enabled": true,
+    "classes": ["Speech", "Music"],
+    "dominantMin": 0.6,
+    "targetMax": 0.1
+  },
+  "confirmation": {
+    "windowMs": 800,
+    "minHits": 2,
+    "strongThreshold": 0.19,
+    "strongHits": 2,
+    "strongGapMs": 250
+  },
+  "musicExtension": {
+    "enabled": true,
+    "musicClass": "Music",
+    "speechClass": "Speech",
+    "musicMin": 0.8,
+    "speechMax": 0.05,
+    "maxMs": 15000,
+    "graceMs": 250,
+    "minEventPeak": 0.3
+  },
+  "eval": {
+    "blockRecallAtThreshold": 0.955,
+    "videoNonLaughWindowFalsePositiveRate": 0.0,
+    "tightenedConservativeness": {
+      "note": "离线 100ms 步进模拟（class_scores.npz + video_music_speech.npz，并与真实 core/detector.js 在 Node 中核对）：Speech/Music 强主导（≥0.6）时忽略 <0.1 的弱目标分 + 800ms 内 2 次命中确认 + 仅强峰值（≥0.30）事件才启用音乐延续。",
+      "blockRecall": 0.967,
+      "minBlockCoverage": 0.59,
+      "blocksBelowHalfCoverage": [],
+      "block23Coverage": 1.0,
+      "block24Coverage": 1.0,
+      "protectedRegionActiveRate": [0.195, 0.1, 0.0],
+      "protectedRegionNote": "保护区内的 0.195/0.1 是紧邻典型块（07 号止于 39.44s、12 号止于 62.16s）的正常 1500ms 保持尾音，不是误触发；全部 22 个典型块之外的触发帧数为 0。",
+      "nonBlockTriggerFrames": 0
+    },
+    "speedRobustness": {
+      "speeds": [0.75, 1.0, 1.1, 1.25],
+      "frameRecall": [0.803, 0.876, 0.828, 0.843],
+      "blocksBelowHalfCoverage": [2, 1, 1, 1]
+    }
+  }
+}
