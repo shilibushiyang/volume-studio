@@ -185,6 +185,10 @@
     "message": "Automatic laughter detection & suppression",
     "description": "Laughter detection card title"
   },
+  "footerNotice": {
+    "message": "Free & open source · Not for resale or paid sale",
+    "description": "Footer notice in popup"
+  },
   "laughterHint": {
     "message": "Suppresses typical laughter and exaggerated SFX; normal speech is mostly left alone",
     "description": "Laughter detection description"

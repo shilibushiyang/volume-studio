@@ -2,6 +2,8 @@
 
 **简体中文 | [English](README.en.md)**
 
+> **免费开源 · 禁止倒卖或付费出售。** 本项目采用 [PolyForm Noncommercial 1.0.0](LICENSE) 许可；如果你是在付费渠道买到这份代码，说明你被骗了。
+
 一款 Edge / Chromium Manifest V3 扩展：实时处理当前标签页的音频，让视频里的正常音量更平稳，并把典型笑声和夸张搞笑音效自动压到接近静音。**所有音频都在本机浏览器内存中处理，不录音、不保存、不上传。**
 
 ### English overview

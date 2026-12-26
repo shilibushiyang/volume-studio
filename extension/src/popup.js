@@ -48,6 +48,13 @@ function applyStaticTranslations() {
   } catch {
     // keep the HTML fallback language
   }
+  try {
+    const version = chrome.runtime.getManifest?.().version;
+    const versionEl = $('appVersion');
+    if (versionEl && version) versionEl.textContent = ` · v${version}`;
+  } catch {
+    // keep version hidden if manifest is unavailable
+  }
 }
 
 function rmsToDb(rms) {

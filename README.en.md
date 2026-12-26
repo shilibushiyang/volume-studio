@@ -2,6 +2,8 @@
 
 **English | [简体中文](README.md)**
 
+> **Free and open source — resale or paid distribution is prohibited.** Licensed under [PolyForm Noncommercial 1.0.0](LICENSE). If you paid for this code, you were scammed.
+
 A Manifest V3 extension for Edge / Chromium that processes the active tab's audio locally in real time. It keeps normal speech at a steadier volume and automatically reduces typical laughter and exaggerated comedic sound effects to near-silence. **All audio is processed in browser memory on your device; nothing is recorded, stored, or uploaded.**
 
 ![English popup screenshot](docs/popup-v0.2.6-en.png)

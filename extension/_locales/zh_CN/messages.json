@@ -185,6 +185,10 @@
     "message": "自动笑声检测与压制",
     "description": "笑声检测卡片标题"
   },
+  "footerNotice": {
+    "message": "免费开源 · 禁止倒卖或付费出售",
+    "description": "弹窗底部声明"
+  },
   "laughterHint": {
     "message": "只压典型笑声与夸张音效，普通说话等声音宽松放过",
     "description": "笑声检测说明"
