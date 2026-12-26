@@ -11,7 +11,10 @@
   body { margin:0; color:var(--ink); font:16px/1.75 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; background:var(--bg); }
   a { color: var(--teal); }
   .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
-  header.hero { background: linear-gradient(135deg, #092f33 0%, #0f766e 100%); color:#fff; padding: 58px 0 42px; }
+  header.hero { background: linear-gradient(135deg, #092f33 0%, #0f766e 100%); color:#fff; padding: 30px 0 42px; }
+  .lang-nav { display:flex; justify-content:flex-end; gap:8px; align-items:center; margin-bottom: 18px; font-size:14px; color:#b8eee7; }
+  .lang-nav a { color:#d5fbf4; text-decoration:none; padding: 4px 10px; border-radius:999px; border:1px solid transparent; }
+  .lang-nav a[aria-current="true"] { background:rgba(255,255,255,.16); border-color:rgba(255,255,255,.35); color:#fff; font-weight:700; }
   .hero-grid { display:grid; grid-template-columns: 1.05fr .95fr; gap: 42px; align-items:center; }
   .brand { display:flex; align-items:center; gap:14px; margin-bottom: 22px; }
   .brand img { width:64px; height:64px; border-radius:16px; box-shadow: 0 8px 24px rgba(0,0,0,.22); }
@@ -24,13 +27,15 @@
   .hero-note { font-size: 13px; color:#b8eee7; margin: 0; }
   .shot { border-radius: 18px; overflow:hidden; box-shadow: 0 24px 60px rgba(0,0,0,.32); border: 1px solid rgba(255,255,255,.18); background:#092f33; }
   .shot img { display:block; width:100%; height:auto; }
+  .shot.popup-shot { background: linear-gradient(135deg, rgba(9,47,51,.75), rgba(15,118,110,.75)); padding: 22px; display:flex; justify-content:center; align-items:center; }
+  .shot.popup-shot img { width:auto; max-width:100%; max-height: 540px; border-radius: 14px; box-shadow: 0 14px 36px rgba(0,0,0,.3); }
   main { padding: 54px 0 30px; }
   .section-title { font-size: 26px; margin: 0 0 8px; }
   .section-sub { color:var(--muted); margin: 0 0 26px; }
-  .cards { display:grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+  .cards { display:grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
   .card { background:#fff; border:1px solid var(--line); border-radius: 16px; padding: 22px 20px; box-shadow: 0 8px 24px rgba(15,47,51,.04); }
   .card .ico { width:40px; height:40px; border-radius:12px; background:#e6f7f5; color:var(--teal); display:flex; align-items:center; justify-content:center; font-weight:800; margin-bottom: 12px; }
-  .card h3 { margin: 0 0 6px; font-size: 17px; }
+  .card h3 { margin: 0 0 6px; font-size: 17px; line-height:1.35; }
   .card p { margin: 0; font-size: 14px; color: var(--muted); line-height: 1.65; }
   .steps { display:grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 18px; }
   .step { background:#fff; border:1px solid var(--line); border-radius: 16px; padding: 20px; }
@@ -43,30 +48,42 @@
   .panel ul { margin: 8px 0 0; padding-left: 1.2em; }
   .two { display:grid; grid-template-columns: 1fr 1fr; gap: 18px; }
   .tag { display:inline-block; background:#e6f7f5; color:var(--teal-dark); border-radius:999px; padding: 3px 10px; font-size: 12px; font-weight:700; margin-bottom: 8px; }
+  code { background:#eef7f6; padding: 1px 5px; border-radius: 5px; font-size: 0.92em; }
   footer { border-top:1px solid var(--line); margin-top: 46px; padding: 24px 0 38px; color:var(--muted); font-size: 13.5px; }
   footer .wrap { display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; }
-  @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; gap: 28px; } .cards { grid-template-columns: repeat(2, 1fr); } .steps { grid-template-columns: 1fr; } }
-  @media (max-width: 560px) { .wrap { padding: 0 16px; } header.hero { padding: 36px 0 30px; } .cards, .two { grid-template-columns: 1fr; } .panel { padding: 20px; } }
+  .lang-block { display:none; }
+  .lang-block.is-active { display:block; }
+  [hidden] { display:none !important; }
+  @media (max-width: 900px) { .hero-grid { grid-template-columns: 1fr; gap: 28px; } .steps { grid-template-columns: 1fr; } .shot.popup-shot img { max-height: 460px; } }
+  @media (max-width: 560px) { .wrap { padding: 0 16px; } header.hero { padding: 24px 0 30px; } .two { grid-template-columns: 1fr; } .panel { padding: 20px; } .shot.popup-shot img { max-height: none; } }
 </style>
 </head>
 <body>
+
+<div class="lang-block is-active" data-lang-block="zh">
 <header class="hero">
-  <div class="wrap hero-grid">
-    <div>
-      <div class="brand">
-        <img src="logo-300.png" alt="音量平衡和私人音效控制图标">
-        <span>volume-studio · v0.2.5</span>
+  <div class="wrap">
+    <nav class="lang-nav" aria-label="语言切换">
+      <a href="?lang=zh" data-lang-link="zh" aria-current="true">简体中文</a>
+      <a href="?lang=en" data-lang-link="en">English</a>
+    </nav>
+    <div class="hero-grid">
+      <div>
+        <div class="brand">
+          <img src="logo-300.png" alt="音量平衡和私人音效控制图标">
+          <span>volume-studio · v0.2.6</span>
+        </div>
+        <h1>音量平衡和<br>私人音效控制</h1>
+        <p class="lead">网页视频实时音量平衡：普通声平稳，典型笑声与夸张音效自动压到接近静音。全部在本机处理，不录音、不保存、不上传。</p>
+        <div class="actions">
+          <a class="btn" href="https://github.com/shilibushiyang/volume-studio/releases">下载扩展</a>
+          <a class="btn ghost" href="https://github.com/shilibushiyang/volume-studio">查看源码</a>
+        </div>
+        <p class="hero-note">Edge / Chromium Manifest V3 · 需在 edge://extensions 中加载解压后的扩展目录 · 自动中英文界面</p>
       </div>
-      <h1>音量平衡和<br>私人音效控制</h1>
-      <p class="lead">网页视频实时音量平衡：普通声平稳，典型笑声与夸张音效自动压到接近静音。全部在本机处理，不录音、不保存、不上传。</p>
-      <div class="actions">
-        <a class="btn" id="releaseLink" href="https://github.com/">下载扩展</a>
-        <a class="btn ghost" id="repoLink" href="https://github.com/">查看源码</a>
+      <div class="shot">
+        <img src="screenshot-1280x800.png" alt="音量平衡和私人音效控制弹窗界面与功能说明">
       </div>
-      <p class="hero-note">Edge / Chromium Manifest V3 · 需在 edge://extensions 中加载解压后的扩展目录</p>
-    </div>
-    <div class="shot">
-      <img src="screenshot-1280x800.png" alt="音量平衡和私人音效控制弹窗界面与功能说明">
     </div>
   </div>
 </header>
@@ -124,7 +141,7 @@
   <section class="panel">
     <span class="tag">使用提示</span>
     <h3>点一次图标或按快捷键即可启用，可随时手动停止</h3>
-    <p>由于浏览器对标签页音频捕获的安全要求，需要通过真实点击或快捷键授权，无法完全零点击自动捕获。点开图标后自动接管当前页面；也可按 <code>Ctrl+Shift+6</code> 一键启用当前标签页（即使刚手动停止过也会重新启用），按 <code>Ctrl+Shift+7</code> 一键关闭当前标签页并恢复原声。支持多标签页并行处理，停止只影响当前标签页。同一标签页内切换视频或连播会保持处理；整页刷新、新页面或关闭标签后，再点一次扩展图标即可。浏览器内部页面（edge://、chrome://）无法使用。</p>
+    <p>由于浏览器对标签页音频捕获的安全要求，需要通过真实点击或快捷键授权，无法完全零点击自动捕获。点开图标后自动接管当前页面；也可按 <code>Ctrl+Shift+6</code> 一键启用当前标签页（即使刚手动停止过也会重新启用），按 <code>Ctrl+Shift+7</code> 一键关闭当前标签页并恢复原声。支持多标签页并行处理，停止只影响当前标签页。同一标签页内切换视频或连播会保持处理；整页刷新、新页面或关闭标签后，再点一次扩展图标即可。浏览器内部页面（edge://、chrome://）无法使用。界面与扩展名称自动跟随浏览器语言，内置简体中文与 English 两套文本。</p>
   </section>
 
   <div class="two" style="margin-top:18px;">
@@ -145,7 +162,7 @@
         <li>音频不录音、不保存、不上传；仅本机保存开关与滑条设置；</li>
         <li>权限仅用于当前标签页音频捕获与本地处理；</li>
         <li>代码采用 PolyForm Noncommercial 1.0.0，禁止未经许可的商业转售或收费分发；</li>
-        <li><a href="privacy.html">查看完整隐私政策 →</a></li>
+        <li><a href="privacy.html">查看完整隐私政策 →</a> · <a href="privacy.en.html">English</a></li>
       </ul>
     </section>
   </div>
@@ -153,23 +170,168 @@
 
 <footer>
   <div class="wrap">
-    <span>音量平衡和私人音效控制（volume-studio）· v0.2.5</span>
+    <span>音量平衡和私人音效控制（volume-studio）· v0.2.6</span>
     <span><a href="privacy.html">隐私政策</a> · <a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">回到顶部</a></span>
   </div>
 </footer>
+</div>
+
+<div class="lang-block" data-lang-block="en" hidden>
+<header class="hero" id="top-en">
+  <div class="wrap">
+    <nav class="lang-nav" aria-label="Language">
+      <a href="?lang=zh" data-lang-link="zh">简体中文</a>
+      <a href="?lang=en" data-lang-link="en" aria-current="true">English</a>
+    </nav>
+    <div class="hero-grid">
+      <div>
+        <div class="brand">
+          <img src="logo-300.png" alt="Volume Balance & Private SFX Control icon">
+          <span>volume-studio · v0.2.6</span>
+        </div>
+        <h1>Volume Balance &amp;<br>Private SFX Control</h1>
+        <p class="lead">Real-time volume balancing for web video: normal speech stays steady, while typical laughter and exaggerated sound effects are automatically reduced to near-silence. Everything runs locally — no recording, no storage, no upload.</p>
+        <div class="actions">
+          <a class="btn" href="https://github.com/shilibushiyang/volume-studio/releases">Download extension</a>
+          <a class="btn ghost" href="https://github.com/shilibushiyang/volume-studio">View source</a>
+        </div>
+        <p class="hero-note">Edge / Chromium Manifest V3 · Load the extracted folder from edge://extensions · Chinese / English UI follows browser language</p>
+      </div>
+      <div class="shot popup-shot">
+        <img src="popup-v0.2.6-en.png" alt="English popup of Volume Balance & Private SFX Control">
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <h2 class="section-title" style="margin-top:46px;">Five core capabilities</h2>
+  <p class="section-sub">Only gain, dynamics, loudness, and timeline volume automation are applied — pitch and playback speed never change.</p>
+  <section class="cards">
+    <article class="card">
+      <div class="ico">M</div>
+      <h3>Tab mute</h3>
+      <p>Mute the current tab with one click and click again to restore. Other tabs and system audio are unaffected.</p>
+    </article>
+    <article class="card">
+      <div class="ico">B</div>
+      <h3>Tab volume balance</h3>
+      <p>Tame loud peaks and lift quiet passages; volume ceiling and quiet boost use practical dB steps.</p>
+    </article>
+    <article class="card">
+      <div class="ico">L</div>
+      <h3>Automatic laughter detection &amp; suppression</h3>
+      <p>A local YAMNet model targets typical laughter and exaggerated SFX while leaving normal speech and music mostly untouched.</p>
+    </article>
+    <article class="card">
+      <div class="ico">K</div>
+      <h3>Multi-tab &amp; shortcuts</h3>
+      <p>Process multiple tabs in parallel with independent mute and stop. Ctrl+Shift+6 starts the active tab; Ctrl+Shift+7 stops it.</p>
+    </article>
+    <article class="card">
+      <div class="ico">P</div>
+      <h3>Local processing</h3>
+      <p>Audio is processed only in browser memory; no network requests, no tracking, no remote code.</p>
+    </article>
+  </section>
+
+  <h2 class="section-title" style="margin-top:46px;">Get started in three steps</h2>
+  <section class="steps">
+    <div class="step">
+      <b>1</b>
+      <h3>Download and extract</h3>
+      <p>Download the extension zip from GitHub Releases and extract it to a local folder.</p>
+    </div>
+    <div class="step">
+      <b>2</b>
+      <h3>Load the extension</h3>
+      <p>Open <code>edge://extensions</code>, enable Developer mode, and choose Load unpacked.</p>
+    </div>
+    <div class="step">
+      <b>3</b>
+      <h3>Start processing</h3>
+      <p>On a regular web page playing video, click the extension icon to start automatically. Or press Ctrl+Shift+6 to start and Ctrl+Shift+7 to stop the active tab.</p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <span class="tag">Quick tips</span>
+    <h3>One click or shortcut to start — stop whenever you like</h3>
+    <p>Browser security requires a real user action before tab audio can be captured, so fully zero-click capture is not possible. Opening the popup starts the current tab automatically. You can also press <code>Ctrl+Shift+6</code> to start the active tab (even after a manual stop) and <code>Ctrl+Shift+7</code> to stop the active tab and restore original audio. Multiple tabs can run in parallel; stopping affects only the current tab. Switching videos or autoplay within the same tab keeps processing. After a full page reload, a new page, or closing the tab, click the extension icon once to start again. Browser-internal pages such as edge:// and chrome:// are not supported. The extension name, description, shortcuts, and popup follow the browser UI language: Simplified Chinese or English.</p>
+  </section>
+
+  <div class="two" style="margin-top:18px;">
+    <section class="panel">
+      <span class="tag">Detection policy</span>
+      <h3>Lenient on normal audio, targeted at typical laughter</h3>
+      <ul>
+        <li>Weak target scores are ignored when Speech or Music is strongly dominant, protecting normal narration.</li>
+        <li>Triggering requires at least 2 hits within 800 ms or 2 consecutive strong hits.</li>
+        <li>After a strong typical laughter event, suppression may extend for up to 15 seconds through instrumental music.</li>
+        <li>You can disable automatic laughter suppression or stop processing at any time to restore original audio.</li>
+      </ul>
+    </section>
+    <section class="panel">
+      <span class="tag">Privacy &amp; license</span>
+      <h3>No data collection · No commercial resale</h3>
+      <ul>
+        <li>Audio is never recorded, stored, or uploaded; only switches and slider settings are kept locally.</li>
+        <li>Permissions are used only for active-tab audio capture and local processing.</li>
+        <li>Licensed under PolyForm Noncommercial 1.0.0; commercial resale or paid distribution without permission is prohibited.</li>
+        <li><a href="privacy.en.html">Read the full privacy policy →</a> · <a href="privacy.html">简体中文</a></li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Volume Balance &amp; Private SFX Control (volume-studio) · v0.2.6</span>
+    <span><a href="privacy.en.html">Privacy policy</a> · <a href="#top-en" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">Back to top</a></span>
+  </div>
+</footer>
+</div>
 
 <script>
   (function () {
-    var host = location.hostname;
-    if (host && host.endsWith('.github.io')) {
-      var user = host.slice(0, -'.github.io'.length);
-      var repo = location.pathname.split('/').filter(Boolean)[0];
-      if (user && repo) {
-        var base = 'https://github.com/' + user + '/' + repo;
-        document.getElementById('repoLink').href = base;
-        document.getElementById('releaseLink').href = base + '/releases';
-      }
+    var params = new URLSearchParams(location.search);
+    var requested = params.get('lang');
+    var defaultLang = ((navigator.language || 'zh').toLowerCase().indexOf('zh') === 0) ? 'zh' : 'en';
+    var current = (requested === 'zh' || requested === 'en') ? requested : defaultLang;
+
+    function applyLang(lang) {
+      current = lang;
+      var isZh = lang === 'zh';
+      document.documentElement.lang = isZh ? 'zh-CN' : 'en';
+      document.title = isZh
+        ? '音量平衡和私人音效控制 · Edge 扩展'
+        : 'Volume Balance & Private SFX Control · Edge Extension';
+      document.querySelectorAll('[data-lang-block]').forEach(function (block) {
+        var active = block.getAttribute('data-lang-block') === lang;
+        block.classList.toggle('is-active', active);
+        block.hidden = !active;
+      });
+      document.querySelectorAll('[data-lang-link]').forEach(function (link) {
+        var active = link.getAttribute('data-lang-link') === lang;
+        if (active) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      });
     }
+
+    document.querySelectorAll('[data-lang-link]').forEach(function (link) {
+      link.addEventListener('click', function (event) {
+        event.preventDefault();
+        var lang = link.getAttribute('data-lang-link');
+        applyLang(lang);
+        try {
+          var url = new URL(location.href);
+          url.searchParams.set('lang', lang);
+          history.replaceState(null, '', url.toString());
+        } catch (e) {}
+      });
+    });
+
+    applyLang(current);
   })();
 </script>
 </body>

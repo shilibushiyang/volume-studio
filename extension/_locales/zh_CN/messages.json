@@ -18,5 +18,296 @@
   "commandStopDescription": {
     "message": "一键关闭当前标签页处理并恢复原声",
     "description": "键盘快捷键说明：停止处理当前标签页"
+  },
+  "subtitle": {
+    "message": "当前标签页实时处理 · 支持多标签并行 · 本机运行",
+    "description": "弹窗副标题"
+  },
+  "statusIdle": {
+    "message": "未开始",
+    "description": "弹窗状态：等待开始"
+  },
+  "statusProcessing": {
+    "message": "处理中",
+    "description": "弹窗状态：处理中"
+  },
+  "statusProcessingTabs": {
+    "message": "处理中 · $COUNT$页",
+    "description": "弹窗状态：多标签页处理中",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "buttonStart": {
+    "message": "开始处理当前标签页",
+    "description": "主按钮：开始处理"
+  },
+  "buttonStop": {
+    "message": "停止处理并恢复原声",
+    "description": "主按钮：停止处理"
+  },
+  "cardMute": {
+    "message": "标签页静音",
+    "description": "静音卡片标题"
+  },
+  "muteOn": {
+    "message": "一键静音当前标签页",
+    "description": "静音按钮：当前未静音"
+  },
+  "muteOff": {
+    "message": "取消静音，恢复原声",
+    "description": "静音按钮：当前已静音"
+  },
+  "meterInput": {
+    "message": "原声音量",
+    "description": "原声音量标签"
+  },
+  "meterOutput": {
+    "message": "处理后音量",
+    "description": "处理后音量标签"
+  },
+  "modeWaiting": {
+    "message": "等待开始",
+    "description": "状态：等待开始"
+  },
+  "modeMute": {
+    "message": "标签页已静音",
+    "description": "状态：已静音"
+  },
+  "modeDuck": {
+    "message": "检测到笑声 · 压制中",
+    "description": "状态：笑声压制中"
+  },
+  "modeBalance": {
+    "message": "音量平衡中",
+    "description": "状态：音量平衡中"
+  },
+  "modeNormal": {
+    "message": "原声播放",
+    "description": "状态：原声播放"
+  },
+  "modeProcessing": {
+    "message": "处理中",
+    "description": "状态：处理中"
+  },
+  "gainIdle": {
+    "message": "当前增益 1.00×",
+    "description": "未开始时的当前增益"
+  },
+  "gainMuted": {
+    "message": "当前增益 0.00×（静音）",
+    "description": "静音时的当前增益"
+  },
+  "gainValue": {
+    "message": "当前增益 $VALUE$×",
+    "description": "当前增益数值",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "1.05"
+      }
+    }
+  },
+  "reductionZero": {
+    "message": "压缩量 0.0 dB",
+    "description": "未开始时的压缩量"
+  },
+  "reductionLabel": {
+    "message": "压缩量 $VALUE$ dB",
+    "description": "压缩量数值",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "3.2"
+      }
+    }
+  },
+  "detectIdle": {
+    "message": "未开始处理",
+    "description": "未开始时的检测状态"
+  },
+  "detectTriggered": {
+    "message": "已触发 · 压制保持中",
+    "description": "检测已触发并保持"
+  },
+  "detectListening": {
+    "message": "监听中",
+    "description": "检测监听中"
+  },
+  "detectScore": {
+    "message": "最近分数 $SCORE$",
+    "description": "最近一次检测分数",
+    "placeholders": {
+      "score": {
+        "content": "$1",
+        "example": "0.12"
+      }
+    }
+  },
+  "detectError": {
+    "message": "模型错误：$ERROR$",
+    "description": "模型错误信息",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "network error"
+      }
+    }
+  },
+  "detectUnknown": {
+    "message": "未知",
+    "description": "未知错误"
+  },
+  "detectLoading": {
+    "message": "模型加载中…",
+    "description": "模型加载中"
+  },
+  "cardBalance": {
+    "message": "标签页音量平衡",
+    "description": "音量平衡卡片标题"
+  },
+  "balanceHint": {
+    "message": "响的压一点、轻的补一点，让整体音量更平稳",
+    "description": "音量平衡说明"
+  },
+  "labelCeiling": {
+    "message": "音量上限（压缩点）",
+    "description": "音量上限滑条标签"
+  },
+  "labelBoost": {
+    "message": "小声提升",
+    "description": "小声提升滑条标签"
+  },
+  "cardLaughter": {
+    "message": "自动笑声检测与压制",
+    "description": "笑声检测卡片标题"
+  },
+  "laughterHint": {
+    "message": "只压典型笑声与夸张音效，普通说话等声音宽松放过",
+    "description": "笑声检测说明"
+  },
+  "labelAttenuation": {
+    "message": "压制强度",
+    "description": "压制强度滑条标签"
+  },
+  "scaleLight": {
+    "message": "轻 -30 dB",
+    "description": "压制强度左端标尺"
+  },
+  "scaleNearSilence": {
+    "message": "-90 接近静音",
+    "description": "压制强度右端标尺"
+  },
+  "shortcutHint": {
+    "message": "启用当前页 $START$ ｜ 关闭当前页 $STOP$",
+    "description": "弹窗里的快捷键提示",
+    "placeholders": {
+      "start": {
+        "content": "$1",
+        "example": "Ctrl+Shift+6"
+      },
+      "stop": {
+        "content": "$2",
+        "example": "Ctrl+Shift+7"
+      }
+    }
+  },
+  "shortcutUnset": {
+    "message": "未设置",
+    "description": "快捷键未设置"
+  },
+  "shortcutHintTitle": {
+    "message": "可在浏览器扩展快捷键页面修改",
+    "description": "快捷键提示的悬停说明"
+  },
+  "shortcutHintMissing": {
+    "message": "可在浏览器扩展快捷键页面为“一键启用/一键关闭”设置快捷键",
+    "description": "快捷键 API 不可用时的提示"
+  },
+  "debugLine": {
+    "message": "入 $IN$ · 平 $BAL$ · 出 $OUT$ · ctx:$CTX$ · $RATE$Hz · track:$TRACK$ · pcm:$PCM$ · 推理:$INFER$ms · top:$TOP$",
+    "description": "调试状态行",
+    "placeholders": {
+      "in": { "content": "$1" },
+      "bal": { "content": "$2" },
+      "out": { "content": "$3" },
+      "ctx": { "content": "$4" },
+      "rate": { "content": "$5" },
+      "track": { "content": "$6" },
+      "pcm": { "content": "$7" },
+      "infer": { "content": "$8" },
+      "top": { "content": "$9" }
+    }
+  },
+  "msgStopped": {
+    "message": "已停止当前标签页并恢复原声。",
+    "description": "停止处理后的提示"
+  },
+  "msgStartingAuto": {
+    "message": "正在自动接管当前标签页音频…",
+    "description": "自动启用中的提示"
+  },
+  "msgStarting": {
+    "message": "正在接管当前标签页音频…",
+    "description": "手动启用中的提示"
+  },
+  "msgStartedAuto": {
+    "message": "已自动启用当前标签页，可随时手动停止。",
+    "description": "自动启用成功的提示"
+  },
+  "msgStarted": {
+    "message": "处理中：正常播放即可生效。",
+    "description": "手动启用成功的提示"
+  },
+  "msgStartFailedShort": {
+    "message": "启动失败",
+    "description": "启动失败默认文案"
+  },
+  "msgStartFailed": {
+    "message": "启动失败：$ERROR$",
+    "description": "启动失败提示",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "permission denied"
+      }
+    }
+  },
+  "msgSuppressed": {
+    "message": "当前标签页已手动停止；点击上方按钮或按启用快捷键可重新启用。",
+    "description": "手动停止后打开弹窗的提示"
+  },
+  "offscreenJustification": {
+    "message": "实时处理标签页音频：抓取声音、本地识别私人笑声、应用音量平衡并播放。",
+    "description": "创建 offscreen 文档的用途说明"
+  },
+  "errorTabNotFound": {
+    "message": "找不到当前标签页，请在网页标签页中重试。",
+    "description": "找不到当前标签页的错误"
+  },
+  "errorUnsupportedPage": {
+    "message": "当前页面不是普通网页（web/file），无法接管音频。",
+    "description": "不支持当前页面的错误"
+  },
+  "errorMissingTabId": {
+    "message": "缺少标签页 ID。",
+    "description": "缺少标签页 ID 的错误"
+  },
+  "errorStarting": {
+    "message": "正在启动，请稍候。",
+    "description": "正在启动中的错误"
+  },
+  "errorModelLoad": {
+    "message": "模型加载失败 $STATUS$",
+    "description": "模型加载失败的错误",
+    "placeholders": {
+      "status": {
+        "content": "$1",
+        "example": "404"
+      }
+    }
   }
 }

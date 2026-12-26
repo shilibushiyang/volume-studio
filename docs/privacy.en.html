@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy Policy · Volume Balance &amp; Private SFX Control</title>
+<style>
+  :root { --ink:#0f2f33; --muted:#5b7175; --teal:#0f766e; --line:#dbe7e6; --bg:#f4faf9; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.8 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif; }
+  .wrap { max-width: 820px; margin: 0 auto; padding: 48px 24px 64px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:18px; padding: 36px 40px; box-shadow: 0 10px 30px rgba(15,47,51,.06); }
+  .top { display:flex; align-items:center; gap:14px; margin-bottom: 8px; }
+  .top img { width:56px; height:56px; border-radius:14px; }
+  h1 { font-size: 28px; line-height:1.3; margin: 0; letter-spacing:.2px; }
+  .updated { color:var(--muted); font-size:14px; margin: 4px 0 26px; }
+  .meta { display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; align-items:center; margin-bottom:14px; font-size:14px; }
+  .back { color:var(--teal); text-decoration:none; }
+  .lang { color:var(--teal); text-decoration:none; }
+  h2 { font-size: 18px; margin: 28px 0 8px; color:var(--teal); }
+  p, li { color:#28464a; }
+  ul { padding-left: 1.25em; margin: 8px 0; }
+  a { color: var(--teal); }
+  code { background:#eef7f6; padding:1px 5px; border-radius:5px; font-size:0.92em; }
+  @media (max-width: 600px) { .wrap { padding: 24px 14px 40px; } .card { padding: 24px 20px; border-radius:14px; } h1 { font-size:22px; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="meta">
+    <a class="back" href="index.html?lang=en">← Back to project home</a>
+    <a class="lang" href="privacy.html" hreflang="zh-CN">简体中文</a>
+  </div>
+  <article class="card">
+    <div class="top">
+      <img src="logo-300.png" alt="Volume Balance & Private SFX Control icon">
+      <h1>Privacy Policy</h1>
+    </div>
+    <p class="updated">Applies to: Volume Balance &amp; Private SFX Control (volume-studio) · Effective date: December 26, 2026</p>
+
+    <p>This Privacy Policy explains how the “Volume Balance &amp; Private SFX Control” extension (the “Extension”) handles and protects your information.</p>
+
+    <h2>1. Audio processing</h2>
+    <p>The Extension temporarily captures audio from the current tab only after you click the extension icon (which triggers automatic start), click “Start processing this tab,” or press the start shortcut. Audio is processed and played back in real time in your browser memory on your device. The Extension <strong>does not record, store, or upload audio</strong>.</p>
+
+    <h2>2. Page address</h2>
+    <p>After you click the extension icon or press the start shortcut, the Extension reads the current tab's URL solely to determine whether it is a supported http/https page. This information is used only locally and is not logged or uploaded.</p>
+
+    <h2>3. Local settings</h2>
+    <p>The Extension uses browser local storage (<code>chrome.storage.local</code>) to save your switches and slider settings. Per-tab manual-stop state is kept only in browser session memory (<code>chrome.storage.session</code>) so a tab you manually stopped is not automatically restarted. This information stays on your device, can be cleared by uninstalling the Extension, and does not contain personally identifiable information.</p>
+
+    <h2>4. Network and third parties</h2>
+    <ul>
+      <li>The Extension does not send network requests to any server and does not load remote code.</li>
+      <li>It does not include advertising, analytics, or tracking services.</li>
+      <li>The audio classification model and runtime are bundled locally with the Extension.</li>
+    </ul>
+
+    <h2>5. Permissions</h2>
+    <ul>
+      <li><strong>tabCapture</strong>: captures audio from the current tab after you click the extension icon (auto-start), click “Start processing this tab,” or press the start shortcut;</li>
+      <li><strong>activeTab</strong>: checks whether the current tab is a supported regular web page;</li>
+      <li><strong>offscreen</strong>: runs audio processing and playback in a background document;</li>
+      <li><strong>storage</strong>: saves switches, slider settings, and per-tab manual-stop state locally.</li>
+    </ul>
+    <p>The Extension does not request microphone, camera, or system-wide audio capture permissions, and does not read the content of other tabs.</p>
+
+    <h2>6. Contact</h2>
+    <p>If you have questions about this Privacy Policy, please contact the maintainer through the GitHub repository Issues page: <a href="https://github.com/shilibushiyang/volume-studio/issues">https://github.com/shilibushiyang/volume-studio/issues</a>.</p>
+
+    <h2>7. Changes to this policy</h2>
+    <p>If this policy is updated, the revised version will be published on this page with an updated effective date.</p>
+  </article>
+</main>
+</body>
+</html>

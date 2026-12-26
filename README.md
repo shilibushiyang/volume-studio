@@ -1,10 +1,18 @@
 # 音量平衡和私人音效控制（volume-studio）
 
+**简体中文 | [English](README.en.md)**
+
 一款 Edge / Chromium Manifest V3 扩展：实时处理当前标签页的音频，让视频里的正常音量更平稳，并把典型笑声和夸张搞笑音效自动压到接近静音。**所有音频都在本机浏览器内存中处理，不录音、不保存、不上传。**
+
+### English overview
+
+**Volume Balance & Private SFX Control** is a Manifest V3 extension for Edge / Chromium. It processes tab audio locally in real time, keeps normal speech at a steadier volume, and automatically reduces typical laughter and exaggerated comedic sound effects to near-silence. It supports multi-tab processing, start/stop keyboard shortcuts, and automatically switches between Simplified Chinese and English UI based on the browser language. Nothing is recorded, stored, or uploaded.
+
+Read the full English documentation in [`README.en.md`](README.en.md), or view the [English privacy policy](docs/privacy.en.html).
 
 ![界面截图](docs/screenshot-1280x800.png)
 
-当前版本：**v0.2.5**
+当前版本：**v0.2.6**
 
 ## 功能
 
@@ -16,15 +24,16 @@
 - **多标签页并行处理**：每个标签页可独立启用并同时处理，独立静音和停止；音量平衡、笑声压制等参数全局同步。
 - **快捷键**：`Ctrl+Shift+6` 一键启用当前标签页（手动停止后也能重新启用），`Ctrl+Shift+7` 一键关闭当前标签页并恢复原声；macOS 对应 `Command+Shift+6` / `Command+Shift+7`，可在浏览器扩展快捷键页面修改。
 - **实时状态**：原声音量、处理后音量、当前增益、压缩量、检测分数与模型状态。
+- **中英文界面**：自动跟随浏览器界面语言；简体中文环境显示中文，其他语言环境显示英文（扩展名称、简介、快捷键说明和弹窗全部本地化）。
 - 只做增益、动态、响度与时间轴音量自动化，**不变调、不变速**。
 
 ## 安装与使用
 
 ### 从 Releases 安装（推荐）
 
-1. 打开仓库的 **Releases** 页面，下载最新的 `volume-balance-private-sfx-edge-v0.2.5.zip` 并解压。
+1. 打开仓库的 **Releases** 页面，下载最新的 `volume-balance-private-sfx-edge-v0.2.6.zip` 并解压。
 2. 在 Edge 打开 `edge://extensions`（Chrome 为 `chrome://extensions`），开启“开发人员模式”。
-3. 点击“加载解压缩的扩展”，选择解压后包含 `manifest.json` 的 `volume-balance-private-sfx-edge-v0.2.5` 文件夹。
+3. 点击“加载解压缩的扩展”，选择解压后包含 `manifest.json` 的 `volume-balance-private-sfx-edge-v0.2.6` 文件夹。
 4. 打开正在播放视频的普通网页（http/https），点击工具栏里的扩展图标，弹窗打开后自动接管当前标签页；也可以按 `Ctrl+Shift+6` 一键启用当前标签页，按 `Ctrl+Shift+7` 一键关闭当前标签页并恢复原声。
 
 > 浏览器安全要求首次捕获必须由真实点击或快捷键触发，因此需要一次用户操作授权（无法完全零点击）。手动停止后当前页面保持原声，再点击“开始处理当前标签页”或按 `Ctrl+Shift+6` 可重新启用；整页刷新或新页面需要重新点击一次扩展图标。`edge://`、`chrome://` 等浏览器内部页面无法使用。
@@ -46,7 +55,7 @@
 | `offscreen` | 在后台文档中运行 Web Audio 处理与播放 |
 | `storage` | 在本机保存用户开关与滑条设置；手动停止状态仅存于浏览器会话内存 |
 
-完整说明见 [`docs/privacy.html`](docs/privacy.html)（启用 GitHub Pages 后可直接作为公开隐私政策链接）。
+完整说明见 [`docs/privacy.html`](docs/privacy.html)（[English](docs/privacy.en.html)）；启用 GitHub Pages 后可直接作为公开隐私政策链接：`https://shilibushiyang.github.io/volume-studio/privacy.html`（英文：`privacy.en.html`）。
 
 ## 项目结构
 
@@ -59,8 +68,9 @@ extension/            # 可直接加载的 MV3 扩展源码
   models/             # yamnet.tflite 与笑声判定校准 JSON
   vendor/mediapipe/   # 本地 WASM 运行时与许可文件
   icons/              # 扩展图标 16/32/48/128
-docs/                 # GitHub Pages 页面、隐私政策、展示截图
-README.md
+docs/                 # GitHub Pages 中英文首页、隐私政策、展示截图
+README.md             # 中文 README（含英文简介）
+README.en.md          # English README
 LICENSE
 ```
 

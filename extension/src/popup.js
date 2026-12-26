@@ -12,13 +12,43 @@ let activeCount = 0;
 
 const AUTO_STOP_PREFIX = 'autoStop:';
 
-const MODE_TEXT = {
-  off: '等待开始',
-  mute: '标签页已静音',
-  duck: '检测到笑声 · 压制中',
-  balance: '音量平衡中',
-  normal: '原声播放',
+const MODE_KEYS = {
+  off: ['modeWaiting', '等待开始'],
+  mute: ['modeMute', '标签页已静音'],
+  duck: ['modeDuck', '检测到笑声 · 压制中'],
+  balance: ['modeBalance', '音量平衡中'],
+  normal: ['modeNormal', '原声播放'],
+  processing: ['modeProcessing', '处理中'],
 };
+
+function t(key, fallback = '', substitutions = []) {
+  try {
+    return chrome.i18n.getMessage(key, substitutions) || fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function applyStaticTranslations() {
+  for (const el of document.querySelectorAll('[data-i18n]')) {
+    const text = t(el.dataset.i18n);
+    if (text) el.textContent = text;
+  }
+  for (const el of document.querySelectorAll('[data-i18n-title]')) {
+    const text = t(el.dataset.i18nTitle);
+    if (text) el.title = text;
+  }
+  for (const el of document.querySelectorAll('[data-i18n-aria-label]')) {
+    const text = t(el.dataset.i18nAriaLabel);
+    if (text) el.setAttribute('aria-label', text);
+  }
+  try {
+    const uiLang = chrome.i18n.getUILanguage?.() || '';
+    document.documentElement.lang = /^zh/i.test(uiLang) ? 'zh-CN' : 'en';
+  } catch {
+    // keep the HTML fallback language
+  }
+}
 
 function rmsToDb(rms) {
   if (!rms || rms < 1e-7) return -Infinity;
@@ -49,7 +79,9 @@ function syncMuteButton() {
   const muteBtn = $('muteToggle');
   muteBtn.classList.toggle('active', tabMuted);
   muteBtn.setAttribute('aria-pressed', String(tabMuted));
-  const muteTitle = tabMuted ? '取消静音，恢复原声' : '一键静音当前标签页';
+  const muteTitle = tabMuted
+    ? t('muteOff', '取消静音，恢复原声')
+    : t('muteOn', '一键静音当前标签页');
   muteBtn.title = muteTitle;
   muteBtn.setAttribute('aria-label', muteTitle);
 }
@@ -160,7 +192,7 @@ async function startOrStop(options = {}) {
     running = false;
     tabMuted = false;
     await setAutoStartSuppressed(activeTabId, true);
-    setMessage('已停止当前标签页并恢复原声。', true);
+    setMessage(t('msgStopped', '已停止当前标签页并恢复原声。'), true);
     await poll();
     render();
     return;
@@ -168,7 +200,9 @@ async function startOrStop(options = {}) {
 
   starting = true;
   await setAutoStartSuppressed(activeTabId, false);
-  setMessage(auto ? '正在自动接管当前标签页音频…' : '正在接管当前标签页音频…');
+  setMessage(auto
+    ? t('msgStartingAuto', '正在自动接管当前标签页音频…')
+    : t('msgStarting', '正在接管当前标签页音频…'));
   render();
   try {
     const res = await send({
@@ -176,13 +210,16 @@ async function startOrStop(options = {}) {
       tabId: activeTabId,
       settings: { ...settings, manualMute: tabMuted },
     });
-    if (!res?.ok) throw new Error(res?.error || '启动失败');
+    if (!res?.ok) throw new Error(res?.error || t('msgStartFailedShort', '启动失败'));
     running = true;
-    setMessage(auto ? '已自动启用当前标签页，可随时手动停止。' : '处理中：正常播放即可生效。', true);
+    setMessage(auto
+      ? t('msgStartedAuto', '已自动启用当前标签页，可随时手动停止。')
+      : t('msgStarted', '处理中：正常播放即可生效。'), true);
     await poll();
   } catch (error) {
     running = false;
-    setMessage(`启动失败：${String(error?.message ?? error)}`);
+    const detail = String(error?.message ?? error);
+    setMessage(t('msgStartFailed', `启动失败：${detail}`, [detail]));
   } finally {
     starting = false;
     render();
@@ -190,14 +227,31 @@ async function startOrStop(options = {}) {
 }
 
 function render(state = null) {
-  $('toggleCapture').textContent = running ? '停止处理并恢复原声' : '开始处理当前标签页';
+  $('toggleCapture').textContent = running
+    ? t('buttonStop', '停止处理并恢复原声')
+    : t('buttonStart', '开始处理当前标签页');
   $('toggleCapture').classList.toggle('running', running);
   $('toggleCapture').disabled = starting;
-  $('statusPill').textContent = running ? (activeCount > 1 ? `处理中 · ${activeCount}页` : '处理中') : '未开始';
+  $('statusPill').textContent = running
+    ? (activeCount > 1
+      ? t('statusProcessingTabs', `处理中 · ${activeCount}页`, [String(activeCount)])
+      : t('statusProcessing', '处理中'))
+    : t('statusIdle', '未开始');
   $('statusPill').classList.toggle('on', running);
   syncMuteButton();
 
-  if (!state) return;
+  if (!state) {
+    $('inputDb').textContent = '-∞ dB';
+    $('outputDb').textContent = '-∞ dB';
+    $('inputBar').style.width = '0%';
+    $('outputBar').style.width = '0%';
+    $('modeText').textContent = t('modeWaiting', '等待开始');
+    $('gainText').textContent = t('gainIdle', '当前增益 1.00×');
+    $('reductionText').textContent = t('reductionZero', '压缩量 0.0 dB');
+    $('detectText').textContent = t('detectIdle', '未开始处理');
+    $('debug').textContent = '';
+    return;
+  }
 
   const inDb = rmsToDb(state.sourceRms ?? state.rms);
   const outDb = rmsToDb(state.outputRms);
@@ -207,27 +261,55 @@ function render(state = null) {
   $('inputBar').style.width = `${Math.max(0, Math.min(100, (inDb + 80) / 80 * 100))}%`;
   $('outputBar').style.width = `${Math.max(0, Math.min(100, (outDb + 80) / 80 * 100))}%`;
 
-  $('modeText').textContent = running ? (MODE_TEXT[state.mode] ?? '处理中') : '等待开始';
+  const [modeKey, modeFallback] = MODE_KEYS[state.mode] ?? MODE_KEYS.processing;
+  $('modeText').textContent = running
+    ? t(modeKey, modeFallback)
+    : t('modeWaiting', '等待开始');
+
   const gain = Number(state.gain ?? 1);
   $('gainText').textContent = !running
-    ? '当前增益 1.00×'
-    : gain <= 0.000001 ? '当前增益 0.00×（静音）' : `当前增益 ${gain.toFixed(2)}×`;
+    ? t('gainIdle', '当前增益 1.00×')
+    : gain <= 0.000001
+      ? t('gainMuted', '当前增益 0.00×（静音）')
+      : t('gainValue', `当前增益 ${gain.toFixed(2)}×`, [gain.toFixed(2)]);
+
   const reduction = running ? Math.abs(Number(state.balanceReduction ?? 0)) : 0;
-  $('reductionText').textContent = `压缩量 ${reduction.toFixed(1)} dB`;
+  const reductionText = reduction.toFixed(1);
+  $('reductionText').textContent = t('reductionLabel', `压缩量 ${reductionText} dB`, [reductionText]);
 
   if (!running) {
-    $('detectText').textContent = '未开始处理';
+    $('detectText').textContent = t('detectIdle', '未开始处理');
   } else if (state.modelState === 'ready') {
     const label = state.detectionLabel ? ` · ${state.detectionLabel}` : '';
-    $('detectText').textContent = `${state.detectionActive ? '已触发 · 压制保持中' : '监听中'} · 最近分数 ${Number(state.detectionScore ?? 0).toFixed(2)}${label}`;
+    const phase = state.detectionActive
+      ? t('detectTriggered', '已触发 · 压制保持中')
+      : t('detectListening', '监听中');
+    const score = Number(state.detectionScore ?? 0).toFixed(2);
+    const scoreText = t('detectScore', `最近分数 ${score}`, [score]);
+    $('detectText').textContent = `${phase} · ${scoreText}${label}`;
   } else if (state.modelState === 'error') {
-    $('detectText').textContent = `模型错误：${state.modelError ?? '未知'}`;
+    const modelError = state.modelError ?? t('detectUnknown', '未知');
+    $('detectText').textContent = t('detectError', `模型错误：${modelError}`, [modelError]);
   } else {
-    $('detectText').textContent = '模型加载中…';
+    $('detectText').textContent = t('detectLoading', '模型加载中…');
   }
 
-  $('debug').textContent =
-    `入 ${fmtDb(inDb)} · 平 ${fmtDb(balancedDb)} · 出 ${fmtDb(outDb)} · ctx:${state.audioContextState ?? '-'} · ${state.sampleRate ?? '-'}Hz · track:${state.trackState ?? '-'} · pcm:${state.pcmBlocks ?? 0} · 推理:${state.inferenceMs ?? 0}ms · top:${state.detectionTop || '-'}`;
+  const debugArgs = [
+    fmtDb(inDb),
+    fmtDb(balancedDb),
+    fmtDb(outDb),
+    state.audioContextState ?? '-',
+    state.sampleRate ?? '-',
+    state.trackState ?? '-',
+    state.pcmBlocks ?? 0,
+    state.inferenceMs ?? 0,
+    state.detectionTop || '-',
+  ];
+  $('debug').textContent = t(
+    'debugLine',
+    `入 ${debugArgs[0]} · 平 ${debugArgs[1]} · 出 ${debugArgs[2]} · ctx:${debugArgs[3]} · ${debugArgs[4]}Hz · track:${debugArgs[5]} · pcm:${debugArgs[6]} · 推理:${debugArgs[7]}ms · top:${debugArgs[8]}`,
+    debugArgs.map(String),
+  );
 }
 
 async function poll() {
@@ -274,14 +356,25 @@ async function loadShortcutHint() {
   const startShortcut = commands.find((cmd) => cmd.name === 'start-capture')?.shortcut || '';
   const stopShortcut = commands.find((cmd) => cmd.name === 'stop-capture')?.shortcut || '';
   if (commands.length) {
-    $('shortcutHint').textContent = `启用当前页 ${startShortcut || '未设置'} ｜ 关闭当前页 ${stopShortcut || '未设置'}`;
-    $('shortcutHint').title = '可在浏览器扩展快捷键页面修改';
+    const unset = t('shortcutUnset', '未设置');
+    const startLabel = startShortcut || unset;
+    const stopLabel = stopShortcut || unset;
+    $('shortcutHint').textContent = t(
+      'shortcutHint',
+      `启用当前页 ${startLabel} ｜ 关闭当前页 ${stopLabel}`,
+      [startLabel, stopLabel],
+    );
+    $('shortcutHint').title = t('shortcutHintTitle', '可在浏览器扩展快捷键页面修改');
   } else {
-    $('shortcutHint').textContent = '可在浏览器扩展快捷键页面为“一键启用/一键关闭”设置快捷键';
+    $('shortcutHint').textContent = t(
+      'shortcutHintMissing',
+      '可在浏览器扩展快捷键页面为“一键启用/一键关闭”设置快捷键',
+    );
   }
 }
 
 async function init() {
+  applyStaticTranslations();
   bindControls();
   bindButtons();
   activeTab = await getActiveTab();
@@ -295,7 +388,10 @@ async function init() {
   // is the user gesture that lets the browser grant tabCapture; no second click is needed.
   if (!running && settings.enabled && activeTab && activeTabId != null && isSupportedPage(activeTab.url)) {
     if (await isAutoStartSuppressed(activeTabId)) {
-      setMessage('当前标签页已手动停止；点击上方按钮或按启用快捷键可重新启用。', true);
+      setMessage(
+        t('msgSuppressed', '当前标签页已手动停止；点击上方按钮或按启用快捷键可重新启用。'),
+        true,
+      );
     } else {
       await startOrStop({ auto: true });
     }

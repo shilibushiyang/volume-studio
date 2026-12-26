@@ -18,5 +18,296 @@
   "commandStopDescription": {
     "message": "Stop processing on the current tab and restore original audio",
     "description": "Keyboard shortcut description: stop processing the current tab"
+  },
+  "subtitle": {
+    "message": "Real-time on this tab · Multi-tab ready · Runs locally",
+    "description": "Popup subtitle"
+  },
+  "statusIdle": {
+    "message": "Idle",
+    "description": "Popup status: idle"
+  },
+  "statusProcessing": {
+    "message": "Processing",
+    "description": "Popup status: processing"
+  },
+  "statusProcessingTabs": {
+    "message": "Processing · $COUNT$ tabs",
+    "description": "Popup status: multiple tabs processing",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "2"
+      }
+    }
+  },
+  "buttonStart": {
+    "message": "Start processing this tab",
+    "description": "Primary button: start processing"
+  },
+  "buttonStop": {
+    "message": "Stop and restore original audio",
+    "description": "Primary button: stop processing"
+  },
+  "cardMute": {
+    "message": "Tab mute",
+    "description": "Mute card title"
+  },
+  "muteOn": {
+    "message": "Mute this tab",
+    "description": "Mute button: currently unmuted"
+  },
+  "muteOff": {
+    "message": "Unmute and restore original audio",
+    "description": "Mute button: currently muted"
+  },
+  "meterInput": {
+    "message": "Original level",
+    "description": "Original level label"
+  },
+  "meterOutput": {
+    "message": "Processed level",
+    "description": "Processed level label"
+  },
+  "modeWaiting": {
+    "message": "Waiting to start",
+    "description": "State: waiting to start"
+  },
+  "modeMute": {
+    "message": "Tab muted",
+    "description": "State: tab muted"
+  },
+  "modeDuck": {
+    "message": "Laughter detected · suppressing",
+    "description": "State: suppressing laughter"
+  },
+  "modeBalance": {
+    "message": "Balancing volume",
+    "description": "State: balancing volume"
+  },
+  "modeNormal": {
+    "message": "Original audio",
+    "description": "State: original audio"
+  },
+  "modeProcessing": {
+    "message": "Processing",
+    "description": "State: processing"
+  },
+  "gainIdle": {
+    "message": "Gain 1.00×",
+    "description": "Gain while idle"
+  },
+  "gainMuted": {
+    "message": "Gain 0.00× (muted)",
+    "description": "Gain while muted"
+  },
+  "gainValue": {
+    "message": "Gain $VALUE$×",
+    "description": "Current gain value",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "1.05"
+      }
+    }
+  },
+  "reductionZero": {
+    "message": "Reduction 0.0 dB",
+    "description": "Reduction while idle"
+  },
+  "reductionLabel": {
+    "message": "Reduction $VALUE$ dB",
+    "description": "Current reduction value",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "3.2"
+      }
+    }
+  },
+  "detectIdle": {
+    "message": "Not processing",
+    "description": "Detector state while idle"
+  },
+  "detectTriggered": {
+    "message": "Triggered · holding",
+    "description": "Detector triggered and holding"
+  },
+  "detectListening": {
+    "message": "Listening",
+    "description": "Detector listening"
+  },
+  "detectScore": {
+    "message": "score $SCORE$",
+    "description": "Most recent detector score",
+    "placeholders": {
+      "score": {
+        "content": "$1",
+        "example": "0.12"
+      }
+    }
+  },
+  "detectError": {
+    "message": "Detector error: $ERROR$",
+    "description": "Detector error message",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "network error"
+      }
+    }
+  },
+  "detectUnknown": {
+    "message": "unknown",
+    "description": "Unknown error"
+  },
+  "detectLoading": {
+    "message": "Loading model…",
+    "description": "Model loading state"
+  },
+  "cardBalance": {
+    "message": "Tab volume balance",
+    "description": "Volume balance card title"
+  },
+  "balanceHint": {
+    "message": "Tame loud peaks and lift quiet parts for steadier overall volume",
+    "description": "Volume balance description"
+  },
+  "labelCeiling": {
+    "message": "Volume ceiling (compressor)",
+    "description": "Volume ceiling slider label"
+  },
+  "labelBoost": {
+    "message": "Quiet boost",
+    "description": "Quiet boost slider label"
+  },
+  "cardLaughter": {
+    "message": "Automatic laughter detection & suppression",
+    "description": "Laughter detection card title"
+  },
+  "laughterHint": {
+    "message": "Suppresses typical laughter and exaggerated SFX; normal speech is mostly left alone",
+    "description": "Laughter detection description"
+  },
+  "labelAttenuation": {
+    "message": "Suppression strength",
+    "description": "Suppression strength slider label"
+  },
+  "scaleLight": {
+    "message": "Light -30 dB",
+    "description": "Suppression strength left scale"
+  },
+  "scaleNearSilence": {
+    "message": "-90 Near silence",
+    "description": "Suppression strength right scale"
+  },
+  "shortcutHint": {
+    "message": "Start $START$ | Stop $STOP$",
+    "description": "Shortcut hint in popup",
+    "placeholders": {
+      "start": {
+        "content": "$1",
+        "example": "Ctrl+Shift+6"
+      },
+      "stop": {
+        "content": "$2",
+        "example": "Ctrl+Shift+7"
+      }
+    }
+  },
+  "shortcutUnset": {
+    "message": "Not set",
+    "description": "Shortcut not assigned"
+  },
+  "shortcutHintTitle": {
+    "message": "Change these on the browser's extension shortcuts page",
+    "description": "Shortcut hint tooltip"
+  },
+  "shortcutHintMissing": {
+    "message": "Set the Start and Stop shortcuts on the browser's extension shortcuts page",
+    "description": "Fallback hint when commands API is unavailable"
+  },
+  "debugLine": {
+    "message": "in $IN$ · bal $BAL$ · out $OUT$ · ctx:$CTX$ · $RATE$Hz · track:$TRACK$ · pcm:$PCM$ · infer:$INFER$ms · top:$TOP$",
+    "description": "Debug status line",
+    "placeholders": {
+      "in": { "content": "$1" },
+      "bal": { "content": "$2" },
+      "out": { "content": "$3" },
+      "ctx": { "content": "$4" },
+      "rate": { "content": "$5" },
+      "track": { "content": "$6" },
+      "pcm": { "content": "$7" },
+      "infer": { "content": "$8" },
+      "top": { "content": "$9" }
+    }
+  },
+  "msgStopped": {
+    "message": "Stopped this tab and restored original audio.",
+    "description": "Message after stopping processing"
+  },
+  "msgStartingAuto": {
+    "message": "Taking over this tab's audio…",
+    "description": "Message while auto-starting"
+  },
+  "msgStarting": {
+    "message": "Starting audio processing on this tab…",
+    "description": "Message while starting manually"
+  },
+  "msgStartedAuto": {
+    "message": "Processing started on this tab. You can stop it anytime.",
+    "description": "Message after auto-start succeeds"
+  },
+  "msgStarted": {
+    "message": "Processing: just play the video as usual.",
+    "description": "Message after manual start succeeds"
+  },
+  "msgStartFailedShort": {
+    "message": "Failed to start",
+    "description": "Default start failure message"
+  },
+  "msgStartFailed": {
+    "message": "Could not start: $ERROR$",
+    "description": "Start failure message",
+    "placeholders": {
+      "error": {
+        "content": "$1",
+        "example": "permission denied"
+      }
+    }
+  },
+  "msgSuppressed": {
+    "message": "This tab was stopped manually. Click the button above or press the Start shortcut to resume.",
+    "description": "Message when popup opens on a manually stopped tab"
+  },
+  "offscreenJustification": {
+    "message": "Process tab audio in real time: capture sound, detect typical laughter locally, apply volume balance, and play the processed audio.",
+    "description": "Justification for creating the offscreen document"
+  },
+  "errorTabNotFound": {
+    "message": "No active tab found. Try again from a normal web page.",
+    "description": "Error when no active tab is found"
+  },
+  "errorUnsupportedPage": {
+    "message": "This page is not a regular web page (web/file), so its audio cannot be captured.",
+    "description": "Error for unsupported pages"
+  },
+  "errorMissingTabId": {
+    "message": "Missing tab ID.",
+    "description": "Error for missing tab ID"
+  },
+  "errorStarting": {
+    "message": "Already starting, please wait.",
+    "description": "Error while a start is already in progress"
+  },
+  "errorModelLoad": {
+    "message": "Failed to load model ($STATUS$)",
+    "description": "Model loading failure",
+    "placeholders": {
+      "status": {
+        "content": "$1",
+        "example": "404"
+      }
+    }
   }
 }

@@ -18,14 +18,19 @@
   p, li { color:#28464a; }
   ul { padding-left: 1.25em; margin: 8px 0; }
   a { color: var(--teal); }
-  .back { display:inline-block; margin-bottom:18px; color:var(--teal); text-decoration:none; font-size:14px; }
-  .note { background:#f0fdfa; border:1px solid #c7ece7; border-radius:12px; padding: 14px 16px; font-size:14px; color:#25575a; }
+  code { background:#eef7f6; padding:1px 5px; border-radius:5px; font-size:0.92em; }
+  .back { display:inline-block; color:var(--teal); text-decoration:none; font-size:14px; }
+  .meta { display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; align-items:center; margin-bottom:18px; }
+  .lang { font-size:14px; text-decoration:none; }
   @media (max-width: 600px) { .wrap { padding: 24px 14px 40px; } .card { padding: 24px 20px; border-radius:14px; } h1 { font-size:22px; } }
 </style>
 </head>
 <body>
 <main class="wrap">
-  <a class="back" href="index.html">← 返回项目首页</a>
+  <div class="meta">
+    <a class="back" href="index.html">← 返回项目首页</a>
+    <a class="lang" href="privacy.en.html" hreflang="en">English</a>
+  </div>
   <article class="card">
     <div class="top">
       <img src="logo-300.png" alt="音量平衡和私人音效控制图标">
@@ -61,12 +66,10 @@
     <p>本扩展不申请麦克风、摄像头或全系统音频权限，也不会读取其他标签页的内容。</p>
 
     <h2>6. 联系方式</h2>
-    <p>如对本隐私政策有疑问，请通过本项目的 GitHub 仓库 Issues 联系维护者。</p>
+    <p>如对本隐私政策有疑问，请通过本项目的 GitHub 仓库 Issues 联系维护者：<a href="https://github.com/shilibushiyang/volume-studio/issues">https://github.com/shilibushiyang/volume-studio/issues</a>。</p>
 
     <h2>7. 政策变更</h2>
     <p>如本政策有更新，将在本页面发布并更新生效日期。</p>
-
-    <p class="note">提示：如果本页面托管在 GitHub Pages，上架 Microsoft Edge 插件商店时可将本页网址填入隐私政策 URL。发布前建议确认 GitHub 仓库 Issues 已开启，方便接收联系。</p>
   </article>
 </main>
 </body>

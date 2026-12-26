@@ -13,6 +13,14 @@ const MIN_RMS = 0.0015;
 const sessions = new Map(); // tabId -> CaptureSession (only running sessions)
 const startingTabs = new Set();
 
+function t(key, fallback = '', substitutions = []) {
+  try {
+    return chrome.i18n.getMessage(key, substitutions) || fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 let classifier = null;
 let calibration = null;
 let modelLoadPromise = null;
@@ -87,7 +95,7 @@ async function loadDetector() {
 
     const fileset = await FilesetResolver.forAudioTasks(chrome.runtime.getURL('vendor/mediapipe/wasm'), false);
     const modelRes = await fetch(chrome.runtime.getURL('models/yamnet.tflite'));
-    if (!modelRes.ok) throw new Error(`模型加载失败 ${modelRes.status}`);
+    if (!modelRes.ok) throw new Error(t('errorModelLoad', `模型加载失败 ${modelRes.status}`, [String(modelRes.status)]));
     const modelBuffer = new Uint8Array(await modelRes.arrayBuffer());
     classifier = await AudioClassifier.createFromOptions(fileset, {
       baseOptions: { modelAssetBuffer: modelBuffer },
@@ -299,8 +307,8 @@ function createSession(tabId, rawSettings) {
 
 async function startCapture(streamId, tabId, rawSettings) {
   const id = Number(tabId);
-  if (!Number.isFinite(id)) return { ok: false, error: '缺少标签页 ID。' };
-  if (startingTabs.has(id)) return { ok: false, error: '正在启动，请稍候。' };
+  if (!Number.isFinite(id)) return { ok: false, error: t('errorMissingTabId', '缺少标签页 ID。') };
+  if (startingTabs.has(id)) return { ok: false, error: t('errorStarting', '正在启动，请稍候。') };
 
   const existing = sessions.get(id);
   if (existing) cleanupSession(existing, 'restarted');

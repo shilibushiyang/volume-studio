@@ -1,6 +1,10 @@
-# 音量平衡和私人音效控制 — Edge/Chromium 插件 v0.2.5
+# 音量平衡和私人音效控制 — Edge/Chromium 插件 v0.2.6
 
 网页视频实时音频处理插件：普通声音保持平稳，夸张“私人笑声”自动压到接近静音。音频只在本机处理，不上传。
+
+界面与名称/简介自动跟随浏览器 UI 语言：简体中文环境显示中文，其他语言环境显示英文（内置中文与英文两套界面）。
+
+**English overview:** Volume Balance & Private SFX Control is a local real-time audio extension for Edge / Chromium. It keeps normal speech at a steadier volume and automatically reduces typical laughter and exaggerated comedic sound effects to near-silence. All audio is processed in browser memory and never uploaded. The extension name, description, shortcuts, and popup follow the browser UI language: Simplified Chinese for Chinese browsers, English everywhere else. Supports independent multi-tab processing and keyboard shortcuts `Ctrl+Shift+6` (start the current tab) and `Ctrl+Shift+7` (stop the current tab and restore original audio). See the repository [English README](../README.en.md) for full documentation.
 
 ## 安装
 
@@ -25,6 +29,7 @@
 
 ## 结构（核心与浏览器解耦，便于以后做桌面软件）
 
+- `_locales/`：中英文名称、快捷键说明与弹窗界面文案本地化；默认英文兜底，简体中文环境使用 `zh_CN`。
 - `core/settings.js`、`core/detector.js`、`core/gain-policy.js`：纯 JS，无 `chrome.*`，可直接 Node 测试或复用到桌面端。
 - `src/background.js`：MV3 service worker，负责申请 streamId 和启动 offscreen。
 - `src/offscreen.js`：浏览器适配层，抓取标签页音频、Web Audio 链路、加载本地 YAMNet 分类器。

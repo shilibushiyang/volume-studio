@@ -7,6 +7,14 @@ let creating = null;
 
 const AUTO_STOP_PREFIX = 'autoStop:';
 
+function t(key, fallback = '', substitutions = []) {
+  try {
+    return chrome.i18n.getMessage(key, substitutions) || fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 function autoStopKey(tabId) {
   return `${AUTO_STOP_PREFIX}${tabId}`;
 }
@@ -47,7 +55,7 @@ async function ensureOffscreen() {
       .createDocument({
         url: OFFSCREEN_URL,
         reasons: ['USER_MEDIA', 'AUDIO_PLAYBACK'],
-        justification: '实时处理标签页音频：抓取声音、本地识别私人笑声、应用音量平衡并播放。',
+        justification: t('offscreenJustification', '实时处理标签页音频：抓取声音、本地识别私人笑声、应用音量平衡并播放。'),
       })
       .catch((error) => {
         if (!String(error?.message ?? error).includes('single offscreen')) throw error;
@@ -139,9 +147,9 @@ async function resolveTab(message = {}) {
 
 async function startCaptureForTab(message = {}) {
   const tab = await resolveTab(message);
-  if (!tab?.id) throw new Error('找不到当前标签页，请在网页标签页中重试。');
+  if (!tab?.id) throw new Error(t('errorTabNotFound', '找不到当前标签页，请在网页标签页中重试。'));
   if (!isSupportedPage(tab.url)) {
-    throw new Error('当前页面不是普通网页（web/file），无法接管音频。');
+    throw new Error(t('errorUnsupportedPage', '当前页面不是普通网页（web/file），无法接管音频。'));
   }
 
   const existing = await getStateForTab(tab.id);
@@ -166,7 +174,7 @@ async function startCaptureForTab(message = {}) {
     tabId: tab.id,
     settings,
   });
-  if (result?.ok === false) throw new Error(result.error || '启动失败');
+  if (result?.ok === false) throw new Error(result.error || t('msgStartFailedShort', '启动失败'));
   await setBadge(tab.id, true);
   return { ok: true, tabId: tab.id };
 }
