@@ -1,0 +1,22 @@
+{
+  "extensionName": {
+    "message": "音量平衡和私人音效控制",
+    "description": "扩展在浏览器和 Edge 商店中显示的名称"
+  },
+  "extensionShortName": {
+    "message": "音量平衡",
+    "description": "空间不足时显示的简称"
+  },
+  "extensionDescription": {
+    "message": "网页视频实时音量平衡：普通声平稳，私人笑声自动压到接近静音。音频只在本机处理。",
+    "description": "扩展简介，同时显示在商店列表中"
+  },
+  "commandStartDescription": {
+    "message": "一键启用当前标签页处理",
+    "description": "键盘快捷键说明：开始处理当前标签页"
+  },
+  "commandStopDescription": {
+    "message": "一键关闭当前标签页处理并恢复原声",
+    "description": "键盘快捷键说明：停止处理当前标签页"
+  }
+}

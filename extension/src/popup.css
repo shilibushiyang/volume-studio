@@ -33,8 +33,9 @@ input[type="range"] { width: 100%; accent-color: #0f766e; margin: 2px 0; }
 .stat-row { color: #475569; }
 button { border: 0; border-radius: 10px; padding: 10px 12px; font: inherit; font-weight: 700; cursor: pointer; background: #e2e8f0; color: #0f172a; }
 button:disabled { opacity: 0.55; cursor: default; }
-button.primary { width: 100%; background: #0f766e; color: #fff; margin-bottom: 8px; }
+button.primary { width: 100%; background: #0f766e; color: #fff; margin-bottom: 4px; }
 button.primary.running { background: #b91c1c; }
+.hint { margin: 0 0 8px; font-size: 10px; line-height: 1.35; color: #64748b; text-align: center; }
 .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
 .mute { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; }
 .message { min-height: 16px; margin: 8px 0 4px; font-size: 11px; color: #b45309; }

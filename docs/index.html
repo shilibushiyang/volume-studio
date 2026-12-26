@@ -27,7 +27,7 @@
   main { padding: 54px 0 30px; }
   .section-title { font-size: 26px; margin: 0 0 8px; }
   .section-sub { color:var(--muted); margin: 0 0 26px; }
-  .cards { display:grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .cards { display:grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
   .card { background:#fff; border:1px solid var(--line); border-radius: 16px; padding: 22px 20px; box-shadow: 0 8px 24px rgba(15,47,51,.04); }
   .card .ico { width:40px; height:40px; border-radius:12px; background:#e6f7f5; color:var(--teal); display:flex; align-items:center; justify-content:center; font-weight:800; margin-bottom: 12px; }
   .card h3 { margin: 0 0 6px; font-size: 17px; }
@@ -55,7 +55,7 @@
     <div>
       <div class="brand">
         <img src="logo-300.png" alt="音量平衡和私人音效控制图标">
-        <span>volume-studio · v0.2.4</span>
+        <span>volume-studio · v0.2.5</span>
       </div>
       <h1>音量平衡和<br>私人音效控制</h1>
       <p class="lead">网页视频实时音量平衡：普通声平稳，典型笑声与夸张音效自动压到接近静音。全部在本机处理，不录音、不保存、不上传。</p>
@@ -72,7 +72,7 @@
 </header>
 
 <main class="wrap">
-  <h2 class="section-title">四个核心能力</h2>
+  <h2 class="section-title" style="margin-top:46px;">五个核心能力</h2>
   <p class="section-sub">只做增益、动态、响度与时间轴音量自动化，不变调、不变速。</p>
   <section class="cards">
     <article class="card">
@@ -89,6 +89,11 @@
       <div class="ico">笑</div>
       <h3>自动笑声检测与压制</h3>
       <p>本地 YAMNet 模型只针对典型笑声与夸张音效，普通说话和音乐宽松放过。</p>
+    </article>
+    <article class="card">
+      <div class="ico">并</div>
+      <h3>多标签与快捷键</h3>
+      <p>多个标签页可并行处理、独立静音与停止；Ctrl+Shift+6 一键启用，Ctrl+Shift+7 一键关闭当前页。</p>
     </article>
     <article class="card">
       <div class="ico">私</div>
@@ -112,14 +117,14 @@
     <div class="step">
       <b>3</b>
       <h3>开始处理</h3>
-      <p>在播放视频的普通网页点击扩展图标，打开弹窗后自动启用；也可在弹窗里手动停止。</p>
+      <p>在播放视频的普通网页点击扩展图标，打开弹窗后自动启用；也可按 Ctrl+Shift+6 一键启用，或按 Ctrl+Shift+7 关闭当前页处理。</p>
     </div>
   </section>
 
   <section class="panel">
     <span class="tag">使用提示</span>
-    <h3>点一次图标自动启用，可随时手动停止</h3>
-    <p>由于浏览器对标签页音频捕获的安全要求，需要通过真实点击扩展图标来授权，无法完全零点击自动捕获。点开图标后会自动接管当前页面；点“停止处理并恢复原声”后当前页面保持原声，再点“开始处理当前标签页”可重新启用。同一标签页内切换视频或连播会保持处理；整页刷新、新页面或关闭标签后，再点一次扩展图标即可。浏览器内部页面（edge://、chrome://）无法使用。</p>
+    <h3>点一次图标或按快捷键即可启用，可随时手动停止</h3>
+    <p>由于浏览器对标签页音频捕获的安全要求，需要通过真实点击或快捷键授权，无法完全零点击自动捕获。点开图标后自动接管当前页面；也可按 <code>Ctrl+Shift+6</code> 一键启用当前标签页（即使刚手动停止过也会重新启用），按 <code>Ctrl+Shift+7</code> 一键关闭当前标签页并恢复原声。支持多标签页并行处理，停止只影响当前标签页。同一标签页内切换视频或连播会保持处理；整页刷新、新页面或关闭标签后，再点一次扩展图标即可。浏览器内部页面（edge://、chrome://）无法使用。</p>
   </section>
 
   <div class="two" style="margin-top:18px;">
@@ -148,7 +153,7 @@
 
 <footer>
   <div class="wrap">
-    <span>音量平衡和私人音效控制（volume-studio）· v0.2.4</span>
+    <span>音量平衡和私人音效控制（volume-studio）· v0.2.5</span>
     <span><a href="privacy.html">隐私政策</a> · <a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">回到顶部</a></span>
   </div>
 </footer>

@@ -7,6 +7,8 @@ let running = false;
 let starting = false;
 let activeTab = null;
 let activeTabId = null;
+let tabMuted = false;
+let activeCount = 0;
 
 const AUTO_STOP_PREFIX = 'autoStop:';
 
@@ -36,9 +38,20 @@ async function loadSettings() {
   settings = normalizeSettings(stored.settings ?? {});
   // 总开关已移除：旧版本可能存过 enabled:false，这里强制回到启用状态。
   settings.enabled = true;
+  // 静音现在按标签页独立管理，不再把旧版全局 manualMute 套到所有页面。
+  settings.manualMute = false;
   // 旧版本 clamp bug 会把压缩点存成 -0.001，这里迁移回默认值。
   if (Number(stored.settings?.ceilingDb) > -1) settings.ceilingDb = DEFAULT_SETTINGS.ceilingDb;
   syncControls();
+}
+
+function syncMuteButton() {
+  const muteBtn = $('muteToggle');
+  muteBtn.classList.toggle('active', tabMuted);
+  muteBtn.setAttribute('aria-pressed', String(tabMuted));
+  const muteTitle = tabMuted ? '取消静音，恢复原声' : '一键静音当前标签页';
+  muteBtn.title = muteTitle;
+  muteBtn.setAttribute('aria-label', muteTitle);
 }
 
 function syncControls() {
@@ -50,24 +63,17 @@ function syncControls() {
   $('ceilingValue').textContent = `${settings.ceilingDb} dB`;
   $('boostDb').value = String(settings.boostDb);
   $('boostValue').textContent = settings.boostDb === 0 ? '0 dB' : `+${settings.boostDb} dB`;
-  const muteBtn = $('muteToggle');
-  muteBtn.classList.toggle('active', settings.manualMute);
-  muteBtn.setAttribute('aria-pressed', String(settings.manualMute));
-  const muteTitle = settings.manualMute ? '取消静音，恢复原声' : '一键静音当前标签页';
-  muteBtn.title = muteTitle;
-  muteBtn.setAttribute('aria-label', muteTitle);
+  syncMuteButton();
 }
 
 async function persist() {
-  settings = normalizeSettings(settings);
+  settings = normalizeSettings({ ...settings, manualMute: false });
   await chrome.storage.local.set({ settings });
   syncControls();
-  if (running) {
-    try {
-      await send({ type: 'offscreen-update-settings', settings });
-    } catch {
-      // offscreen may be restarting
-    }
+  try {
+    await send({ type: 'offscreen-update-settings', settings });
+  } catch {
+    // offscreen may not exist yet
   }
 }
 
@@ -92,9 +98,16 @@ function bindControls() {
     settings.boostDb = Number(e.target.value);
     persist();
   });
-  $('muteToggle').addEventListener('click', () => {
-    settings.manualMute = !settings.manualMute;
-    persist();
+  $('muteToggle').addEventListener('click', async () => {
+    tabMuted = !tabMuted;
+    syncMuteButton();
+    if (activeTabId != null) {
+      try {
+        await send({ type: 'offscreen-set-mute', tabId: activeTabId, muted: tabMuted });
+      } catch {
+        // Not running yet: startOrStop will pass this state when starting.
+      }
+    }
   });
 }
 
@@ -143,10 +156,12 @@ async function startOrStop(options = {}) {
   const auto = Boolean(options.auto);
   if (starting) return;
   if (running) {
-    await send({ type: 'offscreen-stop' });
+    await send({ type: 'offscreen-stop', tabId: activeTabId });
     running = false;
+    tabMuted = false;
     await setAutoStartSuppressed(activeTabId, true);
-    setMessage('已停止，标签页已恢复原声。', true);
+    setMessage('已停止当前标签页并恢复原声。', true);
+    await poll();
     render();
     return;
   }
@@ -156,10 +171,15 @@ async function startOrStop(options = {}) {
   setMessage(auto ? '正在自动接管当前标签页音频…' : '正在接管当前标签页音频…');
   render();
   try {
-    const res = await send({ type: 'capture-start', settings });
+    const res = await send({
+      type: 'capture-start',
+      tabId: activeTabId,
+      settings: { ...settings, manualMute: tabMuted },
+    });
     if (!res?.ok) throw new Error(res?.error || '启动失败');
     running = true;
     setMessage(auto ? '已自动启用当前标签页，可随时手动停止。' : '处理中：正常播放即可生效。', true);
+    await poll();
   } catch (error) {
     running = false;
     setMessage(`启动失败：${String(error?.message ?? error)}`);
@@ -173,8 +193,9 @@ function render(state = null) {
   $('toggleCapture').textContent = running ? '停止处理并恢复原声' : '开始处理当前标签页';
   $('toggleCapture').classList.toggle('running', running);
   $('toggleCapture').disabled = starting;
-  $('statusPill').textContent = running ? '处理中' : '未开始';
+  $('statusPill').textContent = running ? (activeCount > 1 ? `处理中 · ${activeCount}页` : '处理中') : '未开始';
   $('statusPill').classList.toggle('on', running);
+  syncMuteButton();
 
   if (!state) return;
 
@@ -210,13 +231,19 @@ function render(state = null) {
 }
 
 async function poll() {
+  if (activeTabId == null) return null;
   try {
-    const res = await send({ type: 'offscreen-get-state' });
-    if (res?.ok && res.state) {
-      const forThisTab = Boolean(res.state.running) && (activeTabId == null || res.state.tabId === activeTabId);
+    const res = await send({ type: 'offscreen-get-state', tabId: activeTabId });
+    if (res?.ok) {
+      activeCount = Array.isArray(res.activeTabs) ? res.activeTabs.length : 0;
+      const state = res.state;
+      const forThisTab = Boolean(state?.running) && (activeTabId == null || state.tabId === activeTabId);
+      const wasRunning = running;
       running = forThisTab;
-      render(forThisTab ? res.state : null);
-      return res.state;
+      if (forThisTab) tabMuted = Boolean(state.settings?.manualMute);
+      else if (wasRunning) tabMuted = false;
+      render(forThisTab ? state : null);
+      return state;
     }
     if (!starting) {
       running = false;
@@ -224,6 +251,7 @@ async function poll() {
     }
   } catch {
     // offscreen not created yet
+    activeCount = 0;
     if (!starting) {
       running = false;
       render(null);
@@ -236,20 +264,38 @@ function bindButtons() {
   $('toggleCapture').addEventListener('click', () => startOrStop());
 }
 
+async function loadShortcutHint() {
+  let commands = [];
+  try {
+    commands = (await chrome.commands?.getAll?.()) ?? [];
+  } catch {
+    // commands API unavailable
+  }
+  const startShortcut = commands.find((cmd) => cmd.name === 'start-capture')?.shortcut || '';
+  const stopShortcut = commands.find((cmd) => cmd.name === 'stop-capture')?.shortcut || '';
+  if (commands.length) {
+    $('shortcutHint').textContent = `启用当前页 ${startShortcut || '未设置'} ｜ 关闭当前页 ${stopShortcut || '未设置'}`;
+    $('shortcutHint').title = '可在浏览器扩展快捷键页面修改';
+  } else {
+    $('shortcutHint').textContent = '可在浏览器扩展快捷键页面为“一键启用/一键关闭”设置快捷键';
+  }
+}
+
 async function init() {
   bindControls();
   bindButtons();
   activeTab = await getActiveTab();
   activeTabId = activeTab?.id ?? null;
   await loadSettings();
+  await loadShortcutHint();
   render();
   await poll();
 
-  // Auto-enable on popup open. Clicking the toolbar icon is the user gesture that lets
-  // the browser grant tabCapture; no second click on the start button is needed.
+  // Auto-enable on popup open. Clicking the toolbar icon (or pressing the action shortcut)
+  // is the user gesture that lets the browser grant tabCapture; no second click is needed.
   if (!running && settings.enabled && activeTab && activeTabId != null && isSupportedPage(activeTab.url)) {
     if (await isAutoStartSuppressed(activeTabId)) {
-      setMessage('当前标签页已手动停止；需要时点击上方按钮重新启用。', true);
+      setMessage('当前标签页已手动停止；点击上方按钮或按启用快捷键可重新启用。', true);
     } else {
       await startOrStop({ auto: true });
     }

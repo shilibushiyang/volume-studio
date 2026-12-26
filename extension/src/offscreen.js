@@ -1,5 +1,6 @@
 // Offscreen document: browser adapter around the pure core modules.
-// Owns tab audio capture, Web Audio graph and the bundled YAMNet classifier.
+// Owns one independent capture session per tab, a shared local YAMNet classifier
+// and a shared calibration/gate factory.
 
 import { AudioClassifier, FilesetResolver } from '../vendor/mediapipe/audio_bundle.mjs';
 import { normalizeSettings, dbToLinear } from '../core/settings.js';
@@ -9,55 +10,50 @@ const WINDOW_SAMPLES = 15600; // YAMNet input: 0.975 s @ 16 kHz
 const TICK_MS = 100;
 const MIN_RMS = 0.0015;
 
-const state = {
-  running: false,
-  starting: false,
-  error: null,
-  tabId: null,
-  rms: 0,
-  sourceRms: 0,
-  outputRms: 0,
-  gain: 1,
-  mode: 'off',
-  detectionScore: 0,
-  detectionLabel: '',
-  detectionActive: false,
-  detectionTop: '',
-  modelState: 'idle',
-  modelError: null,
-  inferenceMs: 0,
-  pcmBlocks: 0,
-  audioContextState: null,
-  sampleRate: null,
-  trackState: null,
-  balanceReduction: 0,
-  settings: normalizeSettings(),
-  stoppedReason: null,
-};
+const sessions = new Map(); // tabId -> CaptureSession (only running sessions)
+const startingTabs = new Set();
 
-let ctx = null;
-let stream = null;
-let sourceNode = null;
-let sourceAnalyser = null;
-let sourceAnalyserSink = null;
-let sourceTimeBuf = null;
-let makeupNode = null;
-let compressorNode = null;
-let workletNode = null;
-let tickTimer = null;
-let classifying = false;
 let classifier = null;
 let calibration = null;
-let gate = null;
+let modelLoadPromise = null;
+let modelState = 'idle';
+let modelError = null;
+let classifierBusy = false;
 
-const ring = { data: new Float32Array(WINDOW_SAMPLES), write: 0, count: 0 };
-
-function resetRing() {
-  ring.write = 0;
-  ring.count = 0;
+function createEmptyState(tabId, settings) {
+  return {
+    running: false,
+    error: null,
+    tabId,
+    rms: 0,
+    sourceRms: 0,
+    outputRms: 0,
+    gain: 1,
+    mode: 'off',
+    detectionScore: 0,
+    detectionLabel: '',
+    detectionActive: false,
+    detectionTop: '',
+    modelState,
+    modelError,
+    inferenceMs: 0,
+    pcmBlocks: 0,
+    audioContextState: null,
+    sampleRate: null,
+    trackState: null,
+    balanceReduction: 0,
+    settings: normalizeSettings(settings),
+    stoppedReason: null,
+  };
 }
 
-function pushRing(samples) {
+function resetRing(session) {
+  session.ring.write = 0;
+  session.ring.count = 0;
+}
+
+function pushRing(session, samples) {
+  const ring = session.ring;
   const data = ring.data;
   for (let i = 0; i < samples.length; i += 1) {
     data[ring.write] = samples[i];
@@ -66,7 +62,8 @@ function pushRing(samples) {
   }
 }
 
-function readWindow() {
+function readWindow(session) {
+  const ring = session.ring;
   const out = new Float32Array(WINDOW_SAMPLES);
   const n = ring.count;
   const start = (ring.write - n + WINDOW_SAMPLES) % WINDOW_SAMPLES;
@@ -75,33 +72,54 @@ function readWindow() {
 }
 
 async function loadDetector() {
-  if (classifier && calibration) return;
-  const calRes = await fetch(chrome.runtime.getURL('models/laughter-calibration.json'));
-  calibration = await calRes.json();
-  gate = new LaughterGate(calibration);
+  if (classifier && calibration) {
+    modelState = 'ready';
+    modelError = null;
+    return;
+  }
+  if (modelLoadPromise) return modelLoadPromise;
 
-  state.modelState = 'loading';
-  const fileset = await FilesetResolver.forAudioTasks(chrome.runtime.getURL('vendor/mediapipe/wasm'), false);
-  const modelRes = await fetch(chrome.runtime.getURL('models/yamnet.tflite'));
-  if (!modelRes.ok) throw new Error(`模型加载失败 ${modelRes.status}`);
-  const modelBuffer = new Uint8Array(await modelRes.arrayBuffer());
-  classifier = await AudioClassifier.createFromOptions(fileset, {
-    baseOptions: { modelAssetBuffer: modelBuffer },
-    maxResults: 600,
-    scoreThreshold: 0,
+  modelState = 'loading';
+  modelError = null;
+  modelLoadPromise = (async () => {
+    const calRes = await fetch(chrome.runtime.getURL('models/laughter-calibration.json'));
+    calibration = await calRes.json();
+
+    const fileset = await FilesetResolver.forAudioTasks(chrome.runtime.getURL('vendor/mediapipe/wasm'), false);
+    const modelRes = await fetch(chrome.runtime.getURL('models/yamnet.tflite'));
+    if (!modelRes.ok) throw new Error(`模型加载失败 ${modelRes.status}`);
+    const modelBuffer = new Uint8Array(await modelRes.arrayBuffer());
+    classifier = await AudioClassifier.createFromOptions(fileset, {
+      baseOptions: { modelAssetBuffer: modelBuffer },
+      maxResults: 600,
+      scoreThreshold: 0,
+    });
+    modelState = 'ready';
+    modelError = null;
+  })().catch((error) => {
+    modelState = 'error';
+    modelError = String(error?.message ?? error);
+    modelLoadPromise = null;
+    throw error;
   });
-  state.modelState = 'ready';
+
+  return modelLoadPromise;
 }
 
-async function classifyOnce() {
-  if (classifying || !classifier || !calibration) return;
-  if (ring.count < WINDOW_SAMPLES * 0.5) return;
-  if (state.rms * 1000 < MIN_RMS * 1000) return; // near-silence, skip
+function syncModelState(session) {
+  session.state.modelState = modelState;
+  session.state.modelError = modelError;
+}
 
-  classifying = true;
+async function classifyOnce(session) {
+  if (session.cleaned || classifierBusy || !classifier || !calibration) return;
+  if (session.ring.count < WINDOW_SAMPLES * 0.5) return;
+  if (session.state.rms * 1000 < MIN_RMS * 1000) return; // near-silence, skip
+
+  classifierBusy = true;
   const started = performance.now();
   try {
-    const wave = readWindow();
+    const wave = readWindow(session);
     const results = classifier.classify(wave, 16000);
     const categories = [];
     for (const res of results ?? []) {
@@ -112,47 +130,49 @@ async function classifyOnce() {
         }
       }
     }
+    if (session.cleaned) return;
+    if (!session.gate) session.gate = new LaughterGate(calibration);
     const { score, label, scores, topScore, topClass } = scoreFromCategories(categories, calibration);
-    const res = gate.update(score, performance.now(), { scores, topScore, topClass });
-    state.inferenceMs = Math.round(performance.now() - started);
-    state.detectionScore = score;
-    state.detectionLabel = label;
-    state.detectionActive = Boolean(res.active);
+    const res = session.gate.update(score, performance.now(), { scores, topScore, topClass });
+    session.state.inferenceMs = Math.round(performance.now() - started);
+    session.state.detectionScore = score;
+    session.state.detectionLabel = label;
+    session.state.detectionActive = Boolean(res.active);
     // Push to the worklet immediately instead of waiting for the next tick.
-    workletNode?.port.postMessage({ type: 'detection', active: state.detectionActive });
-    state.detectionTop = categories
+    session.workletNode?.port.postMessage({ type: 'detection', active: session.state.detectionActive });
+    session.state.detectionTop = categories
       .sort((a, b) => b.score - a.score)
       .slice(0, 5)
       .map((c) => `${c.name}:${c.score.toFixed(2)}`)
       .join(' · ');
   } catch (error) {
-    state.modelState = 'error';
-    state.modelError = String(error?.message ?? error);
-    state.detectionActive = false;
-    workletNode?.port.postMessage({ type: 'detection', active: false });
+    session.state.modelState = 'error';
+    session.state.modelError = String(error?.message ?? error);
+    session.state.detectionActive = false;
+    session.workletNode?.port.postMessage({ type: 'detection', active: false });
   } finally {
-    classifying = false;
+    classifierBusy = false;
   }
 }
 
-function applySettingsToNodes() {
-  const s = state.settings;
-  if (!ctx) return;
-  const now = ctx.currentTime;
-  if (makeupNode) {
+function applySettingsToNodes(session) {
+  const s = session.state.settings;
+  if (!session.ctx) return;
+  const now = session.ctx.currentTime;
+  if (session.makeupNode) {
     const active = s.enabled && s.balanceEnabled;
-    makeupNode.gain.setTargetAtTime(active ? dbToLinear(s.boostDb) : 1, now, 0.03);
+    session.makeupNode.gain.setTargetAtTime(active ? dbToLinear(s.boostDb) : 1, now, 0.03);
   }
-  if (compressorNode) {
+  if (session.compressorNode) {
     const active = s.enabled && s.balanceEnabled;
-    compressorNode.threshold.setTargetAtTime(s.ceilingDb, now, 0.03);
-    compressorNode.knee.setTargetAtTime(active ? 4 : 6, now, 0.03);
-    compressorNode.ratio.setTargetAtTime(active ? 8 : 1, now, 0.03);
-    compressorNode.attack.setTargetAtTime(0.005, now, 0.03);
-    compressorNode.release.setTargetAtTime(0.18, now, 0.03);
+    session.compressorNode.threshold.setTargetAtTime(s.ceilingDb, now, 0.03);
+    session.compressorNode.knee.setTargetAtTime(active ? 4 : 6, now, 0.03);
+    session.compressorNode.ratio.setTargetAtTime(active ? 8 : 1, now, 0.03);
+    session.compressorNode.attack.setTargetAtTime(0.005, now, 0.03);
+    session.compressorNode.release.setTargetAtTime(0.18, now, 0.03);
   }
-  if (workletNode) {
-    workletNode.port.postMessage({
+  if (session.workletNode) {
+    session.workletNode.port.postMessage({
       type: 'config',
       enabled: s.enabled,
       manualMute: s.manualMute,
@@ -162,168 +182,206 @@ function applySettingsToNodes() {
   }
 }
 
-function computeMode() {
-  const s = state.settings;
+function computeMode(session) {
+  const s = session.state.settings;
   if (!s.enabled) return { gain: 1, mode: 'off' };
   if (s.manualMute) return { gain: 0, mode: 'mute' };
-  if (s.laughterEnabled && state.detectionActive) {
+  if (s.laughterEnabled && session.state.detectionActive) {
     return { gain: dbToLinear(s.attenuationDb), mode: 'duck' };
   }
   if (s.balanceEnabled) return { gain: 1, mode: 'balance' };
   return { gain: 1, mode: 'normal' };
 }
 
-function tick() {
-  if (!state.running) return;
-  if (workletNode) workletNode.port.postMessage({ type: 'detection', active: state.detectionActive });
-  const m = computeMode();
-  state.gain = m.gain;
-  state.mode = m.mode;
-  state.balanceReduction = (state.settings.enabled && state.settings.balanceEnabled && compressorNode) ? compressorNode.reduction : 0;
-  state.audioContextState = ctx?.state ?? null;
-  state.sampleRate = ctx?.sampleRate ?? null;
-  if (sourceAnalyser) {
-    if (!sourceTimeBuf || sourceTimeBuf.length !== sourceAnalyser.fftSize) {
-      sourceTimeBuf = new Float32Array(sourceAnalyser.fftSize);
-    }
-    sourceAnalyser.getFloatTimeDomainData(sourceTimeBuf);
-    let sum = 0;
-    for (let i = 0; i < sourceTimeBuf.length; i += 1) sum += sourceTimeBuf[i] * sourceTimeBuf[i];
-    state.sourceRms = Math.sqrt(sum / sourceTimeBuf.length);
-  } else {
-    state.sourceRms = 0;
+function tick(session) {
+  if (session.cleaned || !session.state.running) return;
+  syncModelState(session);
+  if (session.workletNode) {
+    session.workletNode.port.postMessage({ type: 'detection', active: session.state.detectionActive });
   }
-  const track = stream?.getAudioTracks?.()[0];
-  state.trackState = track ? track.readyState : null;
-  classifyOnce();
+  const m = computeMode(session);
+  session.state.gain = m.gain;
+  session.state.mode = m.mode;
+  session.state.balanceReduction = (session.state.settings.enabled && session.state.settings.balanceEnabled && session.compressorNode)
+    ? session.compressorNode.reduction
+    : 0;
+  session.state.audioContextState = session.ctx?.state ?? null;
+  session.state.sampleRate = session.ctx?.sampleRate ?? null;
+  if (session.sourceAnalyser) {
+    if (!session.sourceTimeBuf || session.sourceTimeBuf.length !== session.sourceAnalyser.fftSize) {
+      session.sourceTimeBuf = new Float32Array(session.sourceAnalyser.fftSize);
+    }
+    session.sourceAnalyser.getFloatTimeDomainData(session.sourceTimeBuf);
+    let sum = 0;
+    for (let i = 0; i < session.sourceTimeBuf.length; i += 1) sum += session.sourceTimeBuf[i] * session.sourceTimeBuf[i];
+    session.state.sourceRms = Math.sqrt(sum / session.sourceTimeBuf.length);
+  } else {
+    session.state.sourceRms = 0;
+  }
+  const track = session.stream?.getAudioTracks?.()[0];
+  session.state.trackState = track ? track.readyState : null;
+  classifyOnce(session);
 }
 
-function cleanup(reason = 'stopped') {
-  state.running = false;
-  state.starting = false;
-  state.error = null;
-  state.stoppedReason = reason;
-  state.rms = 0;
-  state.sourceRms = 0;
-  state.outputRms = 0;
-  state.gain = 1;
-  state.balanceReduction = 0;
-  state.mode = 'off';
-  state.detectionScore = 0;
-  state.detectionActive = false;
-  state.detectionTop = '';
-  state.pcmBlocks = 0;
-  if (tickTimer) clearInterval(tickTimer);
-  tickTimer = null;
-  gate?.reset();
-  resetRing();
+function cleanupSession(session, reason = 'stopped') {
+  if (!session || session.cleaned) return;
+  session.cleaned = true;
+  if (sessions.get(session.tabId) === session) sessions.delete(session.tabId);
 
-  try { workletNode?.disconnect(); } catch {}
-  try { compressorNode?.disconnect(); } catch {}
-  try { makeupNode?.disconnect(); } catch {}
-  try { sourceAnalyserSink?.disconnect(); } catch {}
-  try { sourceAnalyser?.disconnect(); } catch {}
-  try { sourceNode?.disconnect(); } catch {}
-  workletNode = null;
-  compressorNode = null;
-  makeupNode = null;
-  sourceAnalyserSink = null;
-  sourceAnalyser = null;
-  sourceTimeBuf = null;
-  sourceNode = null;
-  if (stream) {
-    for (const t of stream.getTracks()) {
+  const s = session.state;
+  s.running = false;
+  s.error = null;
+  s.stoppedReason = reason;
+  s.rms = 0;
+  s.sourceRms = 0;
+  s.outputRms = 0;
+  s.gain = 1;
+  s.balanceReduction = 0;
+  s.mode = 'off';
+  s.detectionScore = 0;
+  s.detectionActive = false;
+  s.detectionTop = '';
+  s.pcmBlocks = 0;
+  s.audioContextState = null;
+  s.sampleRate = null;
+  s.trackState = null;
+
+  if (session.tickTimer) clearInterval(session.tickTimer);
+  session.tickTimer = null;
+  session.gate?.reset();
+  resetRing(session);
+
+  try { session.workletNode?.disconnect(); } catch {}
+  try { session.compressorNode?.disconnect(); } catch {}
+  try { session.makeupNode?.disconnect(); } catch {}
+  try { session.sourceAnalyserSink?.disconnect(); } catch {}
+  try { session.sourceAnalyser?.disconnect(); } catch {}
+  try { session.sourceNode?.disconnect(); } catch {}
+  session.workletNode = null;
+  session.compressorNode = null;
+  session.makeupNode = null;
+  session.sourceAnalyserSink = null;
+  session.sourceAnalyser = null;
+  session.sourceTimeBuf = null;
+  session.sourceNode = null;
+  if (session.stream) {
+    for (const t of session.stream.getTracks()) {
       try { t.stop(); } catch {}
     }
-    stream = null;
+    session.stream = null;
   }
-  if (ctx) {
-    ctx.close().catch(() => {});
-    ctx = null;
+  if (session.ctx) {
+    session.ctx.close().catch(() => {});
+    session.ctx = null;
   }
-  chrome.runtime.sendMessage({ type: 'capture-state', running: false, tabId: state.tabId }).catch(() => {});
+  chrome.runtime.sendMessage({ type: 'capture-state', running: false, tabId: session.tabId }).catch(() => {});
+}
+
+function createSession(tabId, rawSettings) {
+  return {
+    tabId,
+    cleaned: false,
+    state: createEmptyState(tabId, rawSettings),
+    ctx: null,
+    stream: null,
+    sourceNode: null,
+    sourceAnalyser: null,
+    sourceAnalyserSink: null,
+    sourceTimeBuf: null,
+    makeupNode: null,
+    compressorNode: null,
+    workletNode: null,
+    tickTimer: null,
+    gate: null,
+    ring: { data: new Float32Array(WINDOW_SAMPLES), write: 0, count: 0 },
+  };
 }
 
 async function startCapture(streamId, tabId, rawSettings) {
-  if (state.starting) throw new Error('正在启动，请稍候。');
-  if (state.running) cleanup('restarted');
-  state.starting = true;
-  state.error = null;
-  state.tabId = tabId ?? null;
+  const id = Number(tabId);
+  if (!Number.isFinite(id)) return { ok: false, error: '缺少标签页 ID。' };
+  if (startingTabs.has(id)) return { ok: false, error: '正在启动，请稍候。' };
+
+  const existing = sessions.get(id);
+  if (existing) cleanupSession(existing, 'restarted');
+
+  startingTabs.add(id);
+  const session = createSession(id, rawSettings);
   try {
-    state.settings = normalizeSettings(rawSettings);
-    stream = await navigator.mediaDevices.getUserMedia({
+    session.state.settings = normalizeSettings(rawSettings);
+    session.stream = await navigator.mediaDevices.getUserMedia({
       audio: { mandatory: { chromeMediaSource: 'tab', chromeMediaSourceId: streamId } },
       video: false,
     });
-    ctx = new AudioContext();
-    await ctx.audioWorklet.addModule(chrome.runtime.getURL('src/worklet.js'));
+    session.ctx = new AudioContext();
+    await session.ctx.audioWorklet.addModule(chrome.runtime.getURL('src/worklet.js'));
 
-    sourceNode = ctx.createMediaStreamSource(stream);
+    session.sourceNode = session.ctx.createMediaStreamSource(session.stream);
     // Passive pre-balance tap so the popup's “原声音量” reflects the captured tab audio itself.
-    sourceAnalyser = ctx.createAnalyser();
-    sourceAnalyser.fftSize = 2048;
-    sourceAnalyser.smoothingTimeConstant = 0;
-    sourceAnalyserSink = ctx.createGain();
-    sourceAnalyserSink.gain.value = 0;
-    sourceNode.connect(sourceAnalyser);
-    sourceAnalyser.connect(sourceAnalyserSink);
-    sourceAnalyserSink.connect(ctx.destination);
-    sourceTimeBuf = new Float32Array(sourceAnalyser.fftSize);
+    session.sourceAnalyser = session.ctx.createAnalyser();
+    session.sourceAnalyser.fftSize = 2048;
+    session.sourceAnalyser.smoothingTimeConstant = 0;
+    session.sourceAnalyserSink = session.ctx.createGain();
+    session.sourceAnalyserSink.gain.value = 0;
+    session.sourceNode.connect(session.sourceAnalyser);
+    session.sourceAnalyser.connect(session.sourceAnalyserSink);
+    session.sourceAnalyserSink.connect(session.ctx.destination);
+    session.sourceTimeBuf = new Float32Array(session.sourceAnalyser.fftSize);
 
-    makeupNode = ctx.createGain();
-    compressorNode = ctx.createDynamicsCompressor();
-    workletNode = new AudioWorkletNode(ctx, 'ducker', {
+    session.makeupNode = session.ctx.createGain();
+    session.compressorNode = session.ctx.createDynamicsCompressor();
+    session.workletNode = new AudioWorkletNode(session.ctx, 'ducker', {
       numberOfInputs: 1,
       numberOfOutputs: 1,
       outputChannelCount: [2],
     });
 
-    sourceNode.connect(makeupNode);
-    makeupNode.connect(compressorNode);
-    compressorNode.connect(workletNode);
-    workletNode.connect(ctx.destination);
+    session.sourceNode.connect(session.makeupNode);
+    session.makeupNode.connect(session.compressorNode);
+    session.compressorNode.connect(session.workletNode);
+    session.workletNode.connect(session.ctx.destination);
 
-    workletNode.port.onmessage = (event) => {
+    session.workletNode.port.onmessage = (event) => {
+      if (session.cleaned) return;
       const msg = event.data || {};
       if (msg.type === 'pcm') {
-        state.pcmBlocks += 1;
-        pushRing(msg.samples);
+        session.state.pcmBlocks += 1;
+        pushRing(session, msg.samples);
       } else if (msg.type === 'meter') {
-        state.rms = msg.inputRms;
-        state.outputRms = msg.outputRms;
+        session.state.rms = msg.inputRms;
+        session.state.outputRms = msg.outputRms;
       }
     };
 
-    const track = stream.getAudioTracks?.()[0];
+    const track = session.stream.getAudioTracks?.()[0];
     if (track) {
       track.onended = () => {
-        if (state.running) cleanup('track-ended');
+        if (!session.cleaned && session.state.running) cleanupSession(session, 'track-ended');
       };
     }
 
-    applySettingsToNodes();
-    if (ctx.state === 'suspended') await ctx.resume();
+    applySettingsToNodes(session);
+    if (session.ctx.state === 'suspended') await session.ctx.resume();
 
-    state.running = true;
-    state.starting = false;
-    resetRing();
-    tickTimer = setInterval(tick, TICK_MS);
-    tick();
+    session.state.running = true;
+    sessions.set(id, session);
+    resetRing(session);
+    session.tickTimer = setInterval(() => tick(session), TICK_MS);
+    tick(session);
 
-    loadDetector().catch((error) => {
-      state.modelState = 'error';
-      state.modelError = String(error?.message ?? error);
+    loadDetector().catch(() => {
+      // Model state is read by each session's tick; nothing to throw here.
     });
 
-    chrome.runtime.sendMessage({ type: 'capture-state', running: true, tabId: state.tabId }).catch(() => {});
-    return { ok: true };
+    chrome.runtime.sendMessage({ type: 'capture-state', running: true, tabId: id }).catch(() => {});
+    return { ok: true, tabId: id };
   } catch (error) {
-    state.starting = false;
-    state.error = String(error?.message ?? error);
-    cleanup('error');
-    state.error = String(error?.message ?? error);
-    return { ok: false, error: state.error };
+    const message = String(error?.message ?? error);
+    session.state.error = message;
+    cleanupSession(session, 'error');
+    return { ok: false, error: message };
+  } finally {
+    startingTabs.delete(id);
   }
 }
 
@@ -334,18 +392,42 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
   if (type === 'offscreen-stop') {
-    cleanup('stopped');
+    if (message.tabId != null) {
+      const session = sessions.get(Number(message.tabId));
+      if (session) cleanupSession(session, 'stopped');
+    } else {
+      for (const session of [...sessions.values()]) cleanupSession(session, 'stopped');
+    }
+    sendResponse({ ok: true });
+    return false;
+  }
+  if (type === 'offscreen-set-mute') {
+    const session = sessions.get(Number(message.tabId));
+    if (session) {
+      session.state.settings.manualMute = Boolean(message.muted);
+      applySettingsToNodes(session);
+    }
     sendResponse({ ok: true });
     return false;
   }
   if (type === 'offscreen-update-settings') {
-    state.settings = normalizeSettings(message.settings);
-    applySettingsToNodes();
+    const incoming = normalizeSettings(message.settings);
+    for (const session of sessions.values()) {
+      const keepMute = session.state.settings.manualMute;
+      session.state.settings = { ...incoming, manualMute: keepMute };
+      applySettingsToNodes(session);
+    }
     sendResponse({ ok: true });
     return false;
   }
   if (type === 'offscreen-get-state') {
-    sendResponse({ ok: true, state: { ...state } });
+    const activeTabs = [...sessions.keys()];
+    const session = message.tabId != null ? sessions.get(Number(message.tabId)) : null;
+    sendResponse({
+      ok: true,
+      state: session ? { ...session.state } : null,
+      activeTabs,
+    });
     return false;
   }
   return false;

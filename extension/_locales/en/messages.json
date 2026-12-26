@@ -1,0 +1,22 @@
+{
+  "extensionName": {
+    "message": "Volume Balance & Private SFX Control",
+    "description": "Extension name shown in the browser and Microsoft Edge Add-ons"
+  },
+  "extensionShortName": {
+    "message": "Vol Balance",
+    "description": "Short name used when there is not enough space"
+  },
+  "extensionDescription": {
+    "message": "Balance web video volume locally: keep speech steady and reduce typical laughter/exaggerated SFX to near-silence.",
+    "description": "Extension summary and store listing short description"
+  },
+  "commandStartDescription": {
+    "message": "Enable processing on the current tab",
+    "description": "Keyboard shortcut description: start processing the current tab"
+  },
+  "commandStopDescription": {
+    "message": "Stop processing on the current tab and restore original audio",
+    "description": "Keyboard shortcut description: stop processing the current tab"
+  }
+}
