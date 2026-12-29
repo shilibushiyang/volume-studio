@@ -93,28 +93,79 @@ function syncMuteButton() {
   muteBtn.setAttribute('aria-label', muteTitle);
 }
 
-function syncControls() {
-  $('laughterEnabled').checked = settings.laughterEnabled;
-  $('attenuationDb').value = String(Math.abs(settings.attenuationDb));
+function syncValueLabels() {
   $('attenuationValue').textContent = `${settings.attenuationDb} dB`;
-  $('balanceEnabled').checked = settings.balanceEnabled;
-  $('ceilingDb').value = String(settings.ceilingDb);
   $('ceilingValue').textContent = `${settings.ceilingDb} dB`;
-  $('boostDb').value = String(settings.boostDb);
   $('boostValue').textContent = settings.boostDb === 0 ? '0 dB' : `+${settings.boostDb} dB`;
+}
+
+function syncRangeValues(preserveFocused = false) {
+  const pairs = [['attenuationDb', String(Math.abs(settings.attenuationDb))], ['ceilingDb', String(settings.ceilingDb)], ['boostDb', String(settings.boostDb)]];
+  for (const [id, val] of pairs) {
+    const el = $(id);
+    if (preserveFocused && document.activeElement === el) continue;
+    el.value = val;
+  }
+}
+
+function syncControls(preserveFocused = false) {
+  $('laughterEnabled').checked = settings.laughterEnabled;
+  $('balanceEnabled').checked = settings.balanceEnabled;
+  syncRangeValues(preserveFocused);
+  syncValueLabels();
   syncMuteButton();
 }
 
+let saveTimer = null;
+let saveDirty = false;
+let liveTimer = null;
+
+function pushLiveSettings() {
+  if (liveTimer) return;
+  liveTimer = setTimeout(() => {
+    liveTimer = null;
+    send({ type: 'offscreen-update-settings', settings }).catch(() => {
+      // offscreen may not exist yet
+    });
+  }, 35);
+}
+
+function flushSave() {
+  if (saveTimer) {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+  }
+  if (!saveDirty) return Promise.resolve();
+  saveDirty = false;
+  const toWrite = normalizeSettings({ ...settings, manualMute: false });
+  return chrome.storage.local.set({ settings: toWrite }).catch(() => {});
+}
+
+function scheduleSave() {
+  saveDirty = true;
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => { saveTimer = null; flushSave(); }, 140);
+  pushLiveSettings();
+  syncControls(true);
+}
+
 async function persist() {
+  if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; }
+  saveDirty = false;
   settings = normalizeSettings({ ...settings, manualMute: false });
-  await chrome.storage.local.set({ settings });
   syncControls();
+  await chrome.storage.local.set({ settings }).catch(() => {});
   try {
     await send({ type: 'offscreen-update-settings', settings });
   } catch {
     // offscreen may not exist yet
   }
 }
+
+window.addEventListener('pagehide', () => { flushSave(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') flushSave();
+});
 
 function bindControls() {
   $('laughterEnabled').addEventListener('change', (e) => {
@@ -123,7 +174,7 @@ function bindControls() {
   });
   $('attenuationDb').addEventListener('input', (e) => {
     settings.attenuationDb = -Math.abs(Number(e.target.value));
-    persist();
+    scheduleSave();
   });
   $('balanceEnabled').addEventListener('change', (e) => {
     settings.balanceEnabled = e.target.checked;
@@ -131,11 +182,11 @@ function bindControls() {
   });
   $('ceilingDb').addEventListener('input', (e) => {
     settings.ceilingDb = Number(e.target.value);
-    persist();
+    scheduleSave();
   });
   $('boostDb').addEventListener('input', (e) => {
     settings.boostDb = Number(e.target.value);
-    persist();
+    scheduleSave();
   });
   $('muteToggle').addEventListener('click', async () => {
     tabMuted = !tabMuted;
@@ -319,8 +370,11 @@ function render(state = null) {
   );
 }
 
+let pollInFlight = false;
+
 async function poll() {
-  if (activeTabId == null) return null;
+  if (activeTabId == null || pollInFlight) return null;
+  pollInFlight = true;
   try {
     const res = await send({ type: 'offscreen-get-state', tabId: activeTabId });
     if (res?.ok) {
@@ -345,6 +399,8 @@ async function poll() {
       running = false;
       render(null);
     }
+  } finally {
+    pollInFlight = false;
   }
   return null;
 }
@@ -384,10 +440,11 @@ async function init() {
   applyStaticTranslations();
   bindControls();
   bindButtons();
-  activeTab = await getActiveTab();
+  // Shortcut hints do not block audio takeover; load settings and tab concurrently.
+  const shortcutHintPromise = loadShortcutHint().catch(() => {});
+  const [tab] = await Promise.all([getActiveTab(), loadSettings()]);
+  activeTab = tab;
   activeTabId = activeTab?.id ?? null;
-  await loadSettings();
-  await loadShortcutHint();
   render();
   await poll();
 
@@ -404,6 +461,7 @@ async function init() {
     }
   }
   setInterval(poll, 250);
+  await shortcutHintPromise;
 }
 
 init();

@@ -14,13 +14,13 @@ Read the full English documentation in [`README.en.md`](README.en.md), or view t
 
 ![界面截图](docs/screenshot-1280x800.png)
 
-Edge 插件当前版本：**v0.2.6**；Windows 桌面版当前版本：**v0.2.6**（独立发布，见下方）。
+Edge 插件当前版本：**v0.2.7**；Windows 桌面版当前版本：**v0.2.6**（独立发布，见下方）。
 
 ## Windows 桌面版（与插件版分开）
 
 桌面版显示名为「**音量平衡和私人音效控制（桌面版）**」，与 Edge 插件版「音量平衡和私人音效控制」区分。桌面版处理 Windows 系统声音（默认播放设备），支持系统音量平衡、一键静音、内置笑声检测和「典例学习」（录制 / 文件导入，可随时添加要屏蔽的声音），界面右上角可在中文 / English 之间实时切换。插件版与桌面版互不影响。
 
-- 发布标签：`desktop-v0.2.6`（插件版标签仍为 `v0.2.6`）
+- 发布标签：`desktop-v0.2.6`（插件版标签为 `v0.2.7`）
 - 下载：`volume-studio-desktop-v0.2.6.zip`（[Release](https://github.com/shilibushiyang/volume-studio/releases/tag/desktop-v0.2.6)）
 - 源码与详细说明：[`desktop/README.md`](desktop/README.md) · [English](desktop/README.en.md)
 
@@ -29,7 +29,7 @@ Edge 插件当前版本：**v0.2.6**；Windows 桌面版当前版本：**v0.2.6*
 - **标签页静音**：一键静音当前标签页，再点一次恢复。
 - **标签页音量平衡**：自动压低过响的声音、提升过轻的小声，让整体音量更平稳。
   - 音量上限（压缩点）：-24…0 dB，每 2 dB 一档，默认 -16 dB
-  - 小声提升：0…+12 dB，每 3 dB 一档，默认 +6 dB
+  - 小声提升：0…+12 dB，每 1 dB 一档，默认 +6 dB
 - **自动笑声检测与压制**：本地加载 YAMNet 音频事件分类模型，只压典型笑声与夸张音效，普通说话和音乐宽松放过；压制强度 -30…-90 dB，每 10 dB 一档，默认 -70 dB（两端标尺：轻 -30 dB / -90 接近静音）。
 - **多标签页并行处理**：每个标签页可独立启用并同时处理，独立静音和停止；音量平衡、笑声压制等参数全局同步。
 - **快捷键**：`Ctrl+Shift+6` 一键启用当前标签页（手动停止后也能重新启用），`Ctrl+Shift+7` 一键关闭当前标签页并恢复原声；macOS 对应 `Command+Shift+6` / `Command+Shift+7`，可在浏览器扩展快捷键页面修改。
@@ -41,9 +41,9 @@ Edge 插件当前版本：**v0.2.6**；Windows 桌面版当前版本：**v0.2.6*
 
 ### 从 Releases 安装（推荐）
 
-1. 打开仓库的 **Releases** 页面，下载最新的 `volume-balance-private-sfx-edge-v0.2.6.zip` 并解压。
+1. 打开仓库的 **Releases** 页面，下载最新的 `volume-balance-private-sfx-edge-v0.2.7.zip` 并解压。
 2. 在 Edge 打开 `edge://extensions`（Chrome 为 `chrome://extensions`），开启“开发人员模式”。
-3. 点击“加载解压缩的扩展”，选择解压后包含 `manifest.json` 的 `volume-balance-private-sfx-edge-v0.2.6` 文件夹。
+3. 点击“加载解压缩的扩展”，选择解压后包含 `manifest.json` 的 `volume-balance-private-sfx-edge-v0.2.7` 文件夹。
 4. 打开正在播放视频的普通网页（http/https），点击工具栏里的扩展图标，弹窗打开后自动接管当前标签页；也可以按 `Ctrl+Shift+6` 一键启用当前标签页，按 `Ctrl+Shift+7` 一键关闭当前标签页并恢复原声。
 
 > 浏览器安全要求首次捕获必须由真实点击或快捷键触发，因此需要一次用户操作授权（无法完全零点击）。手动停止后当前页面保持原声，再点击“开始处理当前标签页”或按 `Ctrl+Shift+6` 可重新启用；整页刷新或新页面需要重新点击一次扩展图标。`edge://`、`chrome://` 等浏览器内部页面无法使用。

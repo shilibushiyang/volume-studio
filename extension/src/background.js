@@ -161,13 +161,17 @@ async function startCaptureForTab(message = {}) {
   }
 
   // An explicit start (popup button or start shortcut) always overrides a previous manual stop.
-  await clearAutoStop(tab.id);
-  const settings = message.settings
-    ? normalizeSettings({ ...message.settings, enabled: true, manualMute: false })
-    : await loadStoredSettings();
-
-  await ensureOffscreen();
-  const streamId = await chrome.tabCapture.getMediaStreamId({ targetTabId: tab.id });
+  // Request getMediaStreamId immediately (keeps the user activation window as wide as possible)
+  // and prepare offscreen + settings concurrently.
+  const settingsPromise = message.settings
+    ? Promise.resolve(normalizeSettings({ ...message.settings, enabled: true, manualMute: false }))
+    : loadStoredSettings();
+  const [, settings, , streamId] = await Promise.all([
+    clearAutoStop(tab.id),
+    settingsPromise,
+    ensureOffscreen(),
+    chrome.tabCapture.getMediaStreamId({ targetTabId: tab.id }),
+  ]);
   const result = await sendToOffscreen({
     type: 'offscreen-start',
     streamId,

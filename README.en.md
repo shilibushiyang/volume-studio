@@ -8,13 +8,13 @@ A Manifest V3 extension for Edge / Chromium that processes the active tab's audi
 
 ![English popup screenshot](docs/popup-v0.2.6-en.png)
 
-Edge extension current version: **v0.2.6**; Windows desktop edition current version: **v0.2.6** (separate release, see below).
+Edge extension current version: **v0.2.7**; Windows desktop edition current version: **v0.2.6** (separate release, see below).
 
 ## Windows desktop edition (separate from the extension)
 
 The desktop edition is displayed as **Volume Balance & Private SFX Control (Desktop)** to distinguish it from the Edge extension. It processes Windows system audio (default playback device) with system volume balance, one-click mute, built-in laughter detection, and example-based sound learning (record up to 6 seconds or import files, and add sounds to suppress at any time). The UI can switch live between Chinese and English from the top-right button. The extension and desktop edition are independent.
 
-- Release tag: `desktop-v0.2.6` (the extension keeps `v0.2.6`)
+- Release tag: `desktop-v0.2.6` (the extension tag is `v0.2.7`)
 - Download: `volume-studio-desktop-v0.2.6.zip` ([Release](https://github.com/shilibushiyang/volume-studio/releases/tag/desktop-v0.2.6))
 - Source and details: [`desktop/README.md`](desktop/README.md) · [English](desktop/README.en.md)
 
@@ -23,7 +23,7 @@ The desktop edition is displayed as **Volume Balance & Private SFX Control (Desk
 - **Tab mute**: mute the current tab with one click and restore the original audio with another click.
 - **Tab volume balance**: lowers loud peaks and gently lifts quiet passages for steadier overall volume.
   - Volume ceiling (compressor): -24 to 0 dB, in 2 dB steps, default -16 dB
-  - Quiet boost: 0 to +12 dB, in 3 dB steps, default +6 dB
+  - Quiet boost: 0 to +12 dB, in 1 dB steps, default +6 dB
 - **Automatic laughter detection & suppression**: runs a local YAMNet audio event classifier in the extension and targets typical laughter and exaggerated SFX while mostly leaving normal speech and music alone. Adjustable suppression strength: -30 to -90 dB, in 10 dB steps, default -70 dB.
 - **Multi-tab processing**: each tab runs independently with its own mute and stop state; volume balance and suppression settings stay in sync across tabs.
 - **Keyboard shortcuts**: `Ctrl+Shift+6` starts processing on the active tab (even after a manual stop), and `Ctrl+Shift+7` stops the active tab and restores original audio. macOS uses `Command+Shift+6` / `Command+Shift+7`. Both can be changed on the browser's extension shortcuts page.
@@ -36,9 +36,9 @@ Only gain, dynamics, loudness, and timeline volume automation are applied; **pit
 
 ### From Releases (recommended)
 
-1. Open the repository's **Releases** page, download the latest `volume-balance-private-sfx-edge-v0.2.6.zip`, and extract it.
+1. Open the repository's **Releases** page, download the latest `volume-balance-private-sfx-edge-v0.2.7.zip`, and extract it.
 2. Open `edge://extensions` in Edge (or `chrome://extensions` in Chrome) and enable Developer mode.
-3. Click **Load unpacked** and select the extracted `volume-balance-private-sfx-edge-v0.2.6` folder containing `manifest.json`.
+3. Click **Load unpacked** and select the extracted `volume-balance-private-sfx-edge-v0.2.7` folder containing `manifest.json`.
 4. Open a regular web page (http/https) playing video or audio, then click the extension icon in the toolbar. The popup starts processing automatically. You can also press `Ctrl+Shift+6` to start the active tab directly and `Ctrl+Shift+7` to stop it.
 
 > Browser security requires a real user action (click or keyboard shortcut) before tab audio can be captured. A manual stop leaves the tab on original audio; click **Start processing this tab** or press `Ctrl+Shift+6` to resume. A full page reload or a new page requires another click on the extension icon. Browser-internal pages such as `edge://` and `chrome://` are not supported.

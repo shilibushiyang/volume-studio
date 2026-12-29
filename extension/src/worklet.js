@@ -16,9 +16,13 @@ class DuckerProcessor extends AudioWorkletProcessor {
     this.attackCoef = Math.exp(-1 / (0.008 * sampleRate));
     this.releaseCoef = Math.exp(-1 / (0.18 * sampleRate));
 
+    // Exact fractional resampling: emit source positions spaced by sampleRate/16000
+    // input samples with linear interpolation, so 44.1 kHz, 48 kHz, 96 kHz etc. all
+    // produce exactly 16,000 samples per second for YAMNet.
     this.ratio = sampleRate / TARGET_SR;
-    this.decAcc = 0;
-    this.decCnt = 0;
+    this.inIndex = 0;
+    this.outCount = 0;
+    this.prevSample = 0;
     this.pcmOut = new Float32Array(PCM_CHUNK);
     this.pcmPos = 0;
 
@@ -41,8 +45,9 @@ class DuckerProcessor extends AudioWorkletProcessor {
         this.detectionActive = Boolean(msg.active);
       } else if (msg.type === 'reset') {
         this.gain = 1;
-        this.decAcc = 0;
-        this.decCnt = 0;
+        this.inIndex = 0;
+        this.outCount = 0;
+        this.prevSample = 0;
         this.pcmPos = 0;
       }
     };
@@ -55,21 +60,30 @@ class DuckerProcessor extends AudioWorkletProcessor {
     return 1;
   }
 
-  emitPcm(sample) {
-    this.decAcc += sample;
-    this.decCnt += 1;
-    if (this.decCnt >= this.ratio) {
-      this.pcmOut[this.pcmPos] = this.decAcc / this.decCnt;
-      this.pcmPos += 1;
-      this.decAcc = 0;
-      this.decCnt = 0;
-      if (this.pcmPos >= PCM_CHUNK) {
-        const out = this.pcmOut;
-        this.port.postMessage({ type: 'pcm', samples: out }, [out.buffer]);
-        this.pcmOut = new Float32Array(PCM_CHUNK);
-        this.pcmPos = 0;
-      }
+  pushPcm(sample) {
+    this.pcmOut[this.pcmPos] = sample;
+    this.pcmPos += 1;
+    if (this.pcmPos >= PCM_CHUNK) {
+      const out = this.pcmOut;
+      this.port.postMessage({ type: 'pcm', samples: out }, [out.buffer]);
+      this.pcmOut = new Float32Array(PCM_CHUNK);
+      this.pcmPos = 0;
     }
+  }
+
+  emitPcm(sample) {
+    const idx = this.inIndex;
+    // For every audio rate >= 16 kHz, ratio >= 1 so the next output position lies
+    // between prevSample (index idx-1) and sample (index idx).
+    while (this.outCount * this.ratio <= idx + 1e-9) {
+      const pos = this.outCount * this.ratio;
+      const frac = pos - (idx - 1);
+      const value = frac <= 0 ? this.prevSample : this.prevSample + (sample - this.prevSample) * Math.min(1, frac);
+      this.pushPcm(value);
+      this.outCount += 1;
+    }
+    this.prevSample = sample;
+    this.inIndex += 1;
   }
 
   process(inputs, outputs) {

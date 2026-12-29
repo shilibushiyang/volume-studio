@@ -119,6 +119,28 @@ function syncModelState(session) {
   session.state.modelError = modelError;
 }
 
+function topCategories(categories, limit = 5) {
+  const top = [];
+  for (const item of categories) {
+    if (top.length < limit) {
+      top.push(item);
+      let j = top.length - 1;
+      while (j > 0 && top[j - 1].score < top[j].score) {
+        const tmp = top[j - 1]; top[j - 1] = top[j]; top[j] = tmp;
+        j -= 1;
+      }
+    } else if (item.score > top[limit - 1].score) {
+      top[limit - 1] = item;
+      let j = limit - 1;
+      while (j > 0 && top[j - 1].score < top[j].score) {
+        const tmp = top[j - 1]; top[j - 1] = top[j]; top[j] = tmp;
+        j -= 1;
+      }
+    }
+  }
+  return top;
+}
+
 async function classifyOnce(session) {
   if (session.cleaned || classifierBusy || !classifier || !calibration) return;
   if (session.ring.count < WINDOW_SAMPLES * 0.5) return;
@@ -148,9 +170,8 @@ async function classifyOnce(session) {
     session.state.detectionActive = Boolean(res.active);
     // Push to the worklet immediately instead of waiting for the next tick.
     session.workletNode?.port.postMessage({ type: 'detection', active: session.state.detectionActive });
-    session.state.detectionTop = categories
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 5)
+    // Non-mutating single-pass top 5 (avoids full sort + preserves stable tie order).
+    session.state.detectionTop = topCategories(categories, 5)
       .map((c) => `${c.name}:${c.score.toFixed(2)}`)
       .join(' · ');
   } catch (error) {
@@ -315,6 +336,10 @@ async function startCapture(streamId, tabId, rawSettings) {
 
   startingTabs.add(id);
   const session = createSession(id, rawSettings);
+  // Preload YAMNet + calibration concurrently with tab capture and graph setup.
+  loadDetector().catch(() => {
+    // Model state is read by each session's tick; nothing to throw here.
+  });
   try {
     session.state.settings = normalizeSettings(rawSettings);
     session.stream = await navigator.mediaDevices.getUserMedia({

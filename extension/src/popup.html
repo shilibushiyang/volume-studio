@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="popup.css" />
   </head>
   <body>
+    <main class="popup-scroll">
     <header>
       <div>
         <h1 data-i18n="extensionName">音量平衡和私人音效控制</h1>
@@ -34,7 +35,7 @@
       <div class="meter-row"><span data-i18n="meterOutput">处理后音量</span><b id="outputDb">-∞ dB</b></div>
       <div class="bar"><div id="outputBar" class="bar-fill out"></div></div>
       <div class="stat-row"><span id="modeText" data-i18n="modeWaiting">等待开始</span><b id="gainText" data-i18n="gainIdle">当前增益 1.00×</b></div>
-      <div class="stat-row"><span id="detectText" data-i18n="detectIdle">未开始处理</span><b id="reductionText" data-i18n="reductionZero">压缩量 0.0 dB</b></div>
+      <div class="stat-row detect-row"><span id="detectText" data-i18n="detectIdle">未开始处理</span><b id="reductionText" data-i18n="reductionZero">压缩量 0.0 dB</b></div>
     </section>
 
     <section class="card">
@@ -52,7 +53,7 @@
       </div>
       <div class="field">
         <div class="field-head"><span data-i18n="labelBoost">小声提升</span><b id="boostValue">+6 dB</b></div>
-        <input id="boostDb" type="range" min="0" max="12" step="3" value="6" />
+        <input id="boostDb" type="range" min="0" max="12" step="1" value="6" />
         <div class="scale"><span>0 dB</span><span>+12 dB</span></div>
       </div>
     </section>
@@ -75,7 +76,11 @@
 
     <p id="message" class="message"></p>
     <p id="debug" class="debug"></p>
-    <p class="brand"><span data-i18n="footerNotice">免费开源 · 禁止倒卖或付费出售</span><span id="appVersion"></span></p>
+    </main>
+
+    <footer class="popup-footer">
+      <p class="brand"><span data-i18n="footerNotice">免费开源 · 禁止倒卖或付费出售</span><span id="appVersion"></span></p>
+    </footer>
 
     <script type="module" src="popup.js"></script>
   </body>

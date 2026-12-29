@@ -27,11 +27,11 @@ export function normalizeSettings(input = {}) {
     // 弹窗里的“启用音频处理”总开关已移除：处理始终启用，保留字段兼容旧存储与底层模块。
     enabled: true,
     laughterEnabled: src.laughterEnabled !== false,
-    // 刻度：压制强度每 10 dB 一档（-30…-90）；压缩点每 2 dB 一档（-24…0）；小声提升每 3 dB 一档（0…+12）。
+    // 刻度：压制强度每 10 dB 一档（-30…-90）；压缩点每 2 dB 一档（-24…0）；小声提升每 1 dB 一档（0…+12）。
     attenuationDb: snapToStep(src.attenuationDb, -90, 0, 10, DEFAULT_SETTINGS.attenuationDb),
     balanceEnabled: src.balanceEnabled !== false,
     ceilingDb: snapToStep(src.ceilingDb, -24, 0, 2, DEFAULT_SETTINGS.ceilingDb),
-    boostDb: snapToStep(src.boostDb, 0, 12, 3, DEFAULT_SETTINGS.boostDb),
+    boostDb: snapToStep(src.boostDb, 0, 12, 1, DEFAULT_SETTINGS.boostDb),
     manualMute: src.manualMute === true,
   };
 }
