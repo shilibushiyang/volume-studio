@@ -57,6 +57,8 @@ STRINGS: dict[str, dict[str, str]] = {
         "lang.name.en": "English",
         "log.language_switched": "界面语言：{language}",
         "log.ready": "就绪：点击“开始监听”启用音量平衡、内置笑声与典例压制",
+        "log.engine_loading": "正在后台加载音频与检测引擎，界面可先行操作（加载完成即可开始监听）…",
+        "log.engine_load_failed": "音频与检测引擎加载失败：{err}",
 
         # Main controls / status
         "pill.error": "出错",
@@ -240,6 +242,8 @@ STRINGS: dict[str, dict[str, str]] = {
         "lang.name.en": "English",
         "log.language_switched": "Interface language: {language}",
         "log.ready": "Ready: click Start listening to enable volume balance, built-in laughter detection, and example suppression",
+        "log.engine_loading": "Loading audio and detection engine in the background — the UI is already usable…",
+        "log.engine_load_failed": "Failed to load audio and detection engine: {err}",
 
         # Main controls / status
         "pill.error": "Error",
@@ -367,7 +371,7 @@ STRINGS: dict[str, dict[str, str]] = {
         "dialog.save_title": "Save example recording",
         "dialog.yes": "Save",
         "dialog.no": "Discard",
-        "dialog.record_truncated": "Recording stopped early. Actual length: {seconds:.1f} s.\n\nSave it to the examples folder and learn it automatically?",
+        "dialog.record_truncated": "Recording stopped early. Actual length: {seconds:.1f}\u00a0s.\n\nSave it to the examples folder and learn it automatically?",
         "dialog.record_full": "Recording finished. Actual length: {seconds:.1f} s.\n\nSave it to the examples folder and learn it automatically?",
         "dialog.save_failed_title": "Save failed",
         "dialog.save_failed_body": "Could not save to the examples folder:\n{err}",

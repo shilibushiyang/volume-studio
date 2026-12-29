@@ -1,11 +1,11 @@
-Volume Balance & Private SFX Control (Desktop) v0.2.6
+Volume Balance & Private SFX Control (Desktop) v0.2.7
 Free & open source · Resale or paid distribution prohibited · PolyForm Noncommercial 1.0.0
 
-Note: This is the Windows desktop edition. Its display name includes "(Desktop)" and is separate from the Edge extension (v0.2.6); the two editions do not affect each other.
+Note: This is the Windows desktop edition. Its display name includes "(Desktop)" and is separate from the Edge extension (v0.2.7); the two editions do not affect each other.
 
 1. Getting started
 1. Extract the archive to any folder (Desktop, Documents, or D: are fine). Do NOT put it under protected folders such as C:\Program Files, because the app needs to read/write "设置.json" and the "典例" examples folder next to the exe.
-2. Double-click "音量平衡和私人音效控制-桌面版.exe". If Windows SmartScreen warns about an unknown publisher (no code-signing certificate), click "More info" → "Run anyway".
+2. Double-click "音量平衡和私人音效控制-桌面版.exe". If Windows SmartScreen warns about an unknown publisher (no code-signing certificate), click "More info" → "Run anyway". This build runs directly from its folder (no per-launch extraction, faster startup). Keep the "_internal" folder next to the exe — do not move the exe out on its own (create a desktop shortcut instead).
 3. Click "Start listening to system audio" at the top. The app listens in real time to system playback (browsers, players, live streams, speakers or headphones).
 4. Interface language: the button at the top-right switches between 中文 and English instantly; the choice is saved automatically. First launch follows the Windows display language.
 5. During normal video/live playback, the app continuously balances volume (lowering loud parts, lifting quiet parts); when built-in laughter or a sound you added as an example is heard, it temporarily lowers system master volume (default −70 dB, near silence) and restores afterwards.

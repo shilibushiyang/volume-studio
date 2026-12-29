@@ -17,8 +17,6 @@ from pathlib import Path
 import tkinter as tk
 from tkinter import filedialog, messagebox
 
-import vs_audio
-import vs_core
 import vs_i18n
 import vs_paths
 
@@ -90,6 +88,7 @@ class ExampleWatcher:
         self.ui_queue: queue.Queue = queue.Queue()
 
     def start(self) -> None:
+        import vs_core
         self.folder = vs_paths.ensure_examples_dir()
         self.last_sig = vs_core.folder_signature(self.folder)
         if self.last_sig:
@@ -98,6 +97,7 @@ class ExampleWatcher:
             self.engine.state.update(example_state="none", example_count=0, example_windows=0)
 
     def tick(self) -> None:
+        import vs_core
         if not self.app.auto_var.get() or self.building:
             return
         sig = vs_core.folder_signature(self.folder)
@@ -105,6 +105,7 @@ class ExampleWatcher:
             self.trigger()
 
     def trigger(self, force: bool = False) -> None:
+        import vs_core
         if self.building:
             self.pending = True
             return
@@ -124,6 +125,7 @@ class ExampleWatcher:
         threading.Thread(target=work, name="examples-build", daemon=True).start()
 
     def poll(self) -> bool:
+        import vs_core
         changed = False
         while True:
             try:
@@ -145,6 +147,112 @@ class ExampleWatcher:
         return changed
 
 
+class _StubState:
+    """Lightweight placeholder state shown while the real audio engine loads."""
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self.running = False
+        self.device_name = ""
+        self.error = ""
+        self.level_rms = 0.0
+        self.level_db = -120.0
+        self.builtin_score = 0.0
+        self.builtin_label = ""
+        self.builtin_active = False
+        self.example_score = 0.0
+        self.example_file = ""
+        self.example_active = False
+        self.example_state = "none"
+        self.example_count = 0
+        self.example_windows = 0
+        self.bg_count = 0
+        self.bg_need = 15
+        self.active = False
+        self.active_source = ""
+        self.attenuation_db = 0.0
+        self.balance_enabled = True
+        self.ceiling_db = -16.0
+        self.boost_db = 6.0
+        self.manual_mute = False
+        self.mode = "off"
+        self.balance_gain_linear = 1.0
+        self.balance_reduction_db = 0.0
+        self.duck_gain = 1.0
+        self.applied_gain = 1.0
+        self.master_volume = None
+        self.base_volume = None
+        self.learning_state = "idle"
+        self.learning_progress = 0.0
+        self.learning_seconds = LEARN_SECONDS
+        self.learning_name = ""
+        self.last_event = ""
+        self.last_event_key = ""
+        self.last_event_kwargs: dict = {}
+        self.last_event_stamp = ""
+
+    def snapshot(self) -> dict:
+        with self._lock:
+            if self.last_event_key:
+                last_text = vs_i18n.t(self.last_event_key, **self.last_event_kwargs)
+            else:
+                last_text = self.last_event
+            last_event = f"{self.last_event_stamp}  {last_text}" if last_text else ""
+            keys = [k for k in self.__dict__.keys() if not k.startswith("_") and k not in ("last_event_key", "last_event_kwargs", "last_event_stamp")]
+            data = {k: getattr(self, k) for k in keys}
+            data["last_event"] = last_event
+            return data
+
+    def update(self, **kwargs) -> None:
+        with self._lock:
+            for k, v in kwargs.items():
+                if k != "_lock" and hasattr(self, k):
+                    setattr(self, k, v)
+
+
+class _DeferredEngine:
+    """No-op stand-in for MonitorEngine until the background bootstrap finishes."""
+
+    def __init__(self) -> None:
+        self.state = _StubState()
+        self.model_bytes = b""
+        self._config: dict = {}
+
+    def set_config(self, **kw) -> None:
+        self._config.update(kw)
+        if "balance_enabled" in kw:
+            self.state.update(balance_enabled=bool(kw["balance_enabled"]))
+
+    def log_key(self, key: str, **kw) -> None:
+        self.state.update(
+            last_event_key=key,
+            last_event_kwargs=kw,
+            last_event_stamp=time.strftime("%H:%M:%S"),
+        )
+
+    def start(self) -> bool:
+        return False
+
+    def stop(self) -> None:
+        return None
+
+    def set_example_bank(self, bank) -> None:
+        return None
+
+
+def _bind_hover(btn: tk.Button, normal_bg: str, hover_bg: str) -> tk.Button:
+    def on_enter(_event=None):
+        if str(btn.cget("state")) != "disabled":
+            btn.configure(bg=hover_bg)
+
+    def on_leave(_event=None):
+        btn.configure(bg=normal_bg)
+
+    btn.bind("<Enter>", on_enter, add="+")
+    btn.bind("<Leave>", on_leave, add="+")
+    return btn
+
+
 def paths_examples_folder() -> Path:
     return vs_paths.ensure_examples_dir()
 
@@ -162,7 +270,7 @@ class FlatSlider(tk.Canvas):
     THUMB_R = 8
 
     def __init__(self, parent, variable, from_: float, to: float, step: float, command):
-        super().__init__(parent, height=30, bg=CARD, highlightthickness=0, bd=0,
+        super().__init__(parent, height=26, bg=CARD, highlightthickness=0, bd=0,
                          cursor="hand2", takefocus=1)
         self.variable = variable
         self.from_ = float(from_)
@@ -291,19 +399,17 @@ class VolumeStudioApp:
         self._learning_temp: Path | None = None
         self._learning_name = ""
         self._learning_error = ""
+        self._learning_name = ""
+        self._engine_ready = False
+        self._start_when_ready = False
+        self._engine_results: queue.Queue = queue.Queue()
         self.learn_results: queue.Queue = queue.Queue()
 
-        self.state = vs_audio.EngineState()
-        self.engine = vs_audio.MonitorEngine(self.state)
-        self.engine.set_config(
-            builtin_enabled=self.settings["builtin_enabled"],
-            attenuation_db=self.settings["strength_db"],
-            example_threshold=self.settings["example_threshold"],
-            balance_enabled=self.settings["balance_enabled"],
-            ceiling_db=self.settings["ceiling_db"],
-            boost_db=self.settings["boost_db"],
-            manual_mute=False,
-        )
+        # Show the window immediately using pure stdlib; load numpy / YAMNet / audio
+        # backends on a background thread so first paint is not blocked by imports.
+        self.engine = _DeferredEngine()
+        self.state = self.engine.state
+        self.watcher: ExampleWatcher | None = None
 
         self.balance_var = tk.BooleanVar(value=self.settings["balance_enabled"])
         self.ceiling_var = tk.DoubleVar(value=float(self.settings["ceiling_db"]))
@@ -318,13 +424,59 @@ class VolumeStudioApp:
         self._sync_widgets_from_settings()
         self.root.after(30, self._fit_window_height)
 
-        self.watcher = ExampleWatcher(self)
-        self.engine.log_key("log.ready")
-        self.watcher.start()
+        self.engine.log_key("log.engine_loading")
+        threading.Thread(target=self._engine_bootstrap, name="engine-bootstrap", daemon=True).start()
 
-        self._poll_job = self.root.after(80, self._poll)
+        self._poll_job = self.root.after(60, self._poll)
         self._watch_job = self.root.after(1200, self._watch_tick)
         self.root.protocol("WM_DELETE_WINDOW", self._on_close)
+
+    def _engine_bootstrap(self) -> None:
+        t0 = time.perf_counter()
+        try:
+            import vs_audio
+            st = vs_audio.EngineState()
+            eng = vs_audio.MonitorEngine(st)
+            self._engine_results.put(("ok", eng, round((time.perf_counter() - t0) * 1000.0, 1), ""))
+        except Exception as exc:  # pragma: no cover - defensive
+            self._engine_results.put(("err", None, 0.0, str(exc)))
+
+    def _check_engine_bootstrap(self) -> None:
+        try:
+            kind, eng, ms, err = self._engine_results.get_nowait()
+        except queue.Empty:
+            return
+        if self._closing:
+            if kind == "ok":
+                try:
+                    eng.stop()
+                except Exception:
+                    pass
+            return
+        if kind != "ok":
+            self._engine_ready = True
+            self.engine.log_key("log.engine_load_failed", err=err)
+            self._render(self.state.snapshot())
+            return
+        eng.set_config(
+            builtin_enabled=bool(self.builtin_var.get()),
+            attenuation_db=int(round(float(self.strength_var.get()))),
+            example_threshold=round(float(self.threshold_var.get()), 2),
+            balance_enabled=bool(self.balance_var.get()),
+            ceiling_db=int(round(float(self.ceiling_var.get()))),
+            boost_db=int(round(float(self.boost_var.get()))),
+            manual_mute=False,
+        )
+        self.engine = eng
+        self.state = eng.state
+        self._engine_ready = True
+        self.engine.log_key("log.ready")
+        self.watcher = ExampleWatcher(self)
+        self.watcher.start()
+        self._poll_once()
+        if self._start_when_ready:
+            self._start_when_ready = False
+            self._toggle()
 
     # ---- settings -------------------------------------------------------
     def _load_settings(self) -> dict:
@@ -441,7 +593,7 @@ class VolumeStudioApp:
         f = max(1.0, min(2.2, dpi_factor))
         sw, sh = root.winfo_screenwidth(), root.winfo_screenheight()
         win_w = min(int(700 * f), max(640, sw - 80))
-        win_h = min(int(1200 * f), max(560, sh - 120))
+        win_h = min(int(1200 * f), max(560, sh - 90))
         self._win_w, self._win_h = win_w, win_h
         root.geometry(f"{win_w}x{win_h}")
         root.minsize(min(int(620 * f), win_w), 520)
@@ -467,7 +619,7 @@ class VolumeStudioApp:
         root.bind_all("<MouseWheel>", self._on_mousewheel)
 
         self.content = tk.Frame(self.inner, bg=BG)
-        self.content.pack(fill="x", padx=22, pady=(12, 10))
+        self.content.pack(fill="x", padx=22, pady=(10, 8))
 
     def _fit_window_height(self) -> None:
         """Trim the initial window height to the content so no blank area remains."""
@@ -475,7 +627,7 @@ class VolumeStudioApp:
             return
         try:
             self.root.update_idletasks()
-            needed = self.content.winfo_reqheight() + 26
+            needed = self.content.winfo_reqheight() + 36
             height = max(560, min(self._win_h, needed))
             if abs(self.root.winfo_height() - height) > 4:
                 self.root.geometry(f"{self._win_w}x{height}")
@@ -512,13 +664,13 @@ class VolumeStudioApp:
         label.configure(wraplength=560 - offset)
         return label
 
-    def _card(self, parent: tk.Frame, pady=(0, 8)) -> tk.Frame:
+    def _card(self, parent: tk.Frame, pady=(0, 7)) -> tk.Frame:
         wrap = tk.Frame(parent, bg=BG)
         wrap.pack(fill="x", pady=pady)
         box = tk.Frame(wrap, bg=CARD, highlightbackground=BORDER, highlightthickness=1)
         box.pack(fill="x")
         body = tk.Frame(box, bg=CARD)
-        body.pack(fill="x", padx=18, pady=9)
+        body.pack(fill="x", padx=18, pady=7)
         return body
 
     def _section_title(self, parent: tk.Frame, text: str, sub: str = "") -> tk.Frame:
@@ -530,22 +682,22 @@ class VolumeStudioApp:
         return row
 
     def _secondary_button(self, parent: tk.Frame, text: str, command) -> tk.Button:
-        return tk.Button(
+        return _bind_hover(tk.Button(
             parent, text=text, command=command,
             bg="#EEF4F5", fg=TEXT, activebackground="#DCEAEC", activeforeground=TEXT,
             disabledforeground="#A5B2B6",
-            relief="flat", bd=0, highlightthickness=0, padx=11, pady=6,
+            relief="flat", bd=0, highlightthickness=0, padx=10, pady=5,
             font=(FONT, 9), cursor="hand2",
-        )
+        ), "#EEF4F5", "#DFECEE")
 
     def _primary_small_button(self, parent: tk.Frame, text: str, command) -> tk.Button:
-        return tk.Button(
+        return _bind_hover(tk.Button(
             parent, text=text, command=command,
             bg=TEAL_DARK, fg="white", activebackground=TEAL, activeforeground="white",
             disabledforeground="#D5E2E1",
-            relief="flat", bd=0, highlightthickness=0, padx=12, pady=6,
+            relief="flat", bd=0, highlightthickness=0, padx=11, pady=5,
             font=(FONT, 9, "bold"), cursor="hand2",
-        )
+        ), TEAL_DARK, TEAL)
 
     def _make_scale(self, parent: tk.Frame, var, from_: float, to: float, resolution: float,
                     command) -> FlatSlider:
@@ -568,26 +720,33 @@ class VolumeStudioApp:
             self._logo = None
         if logo is not None:
             tk.Label(header, image=logo, bg=BG).pack(side="left", padx=(0, 10))
-        title_box = tk.Frame(header, bg=BG)
-        title_box.pack(side="left", fill="x", expand=True)
-        tk.Label(title_box, text=vs_i18n.t("app.name"), bg=BG, fg=TEXT, font=(FONT, 15, "bold")).pack(anchor="w")
-        self._register_wrap(
-            tk.Label(
-                title_box, text=vs_i18n.t("header.subtitle"),
-                bg=BG, fg=MUTED, font=(FONT, 8), justify="left", anchor="w",
-            ),
-            210,
-        ).pack(anchor="w", pady=(2, 0))
-        self.pill = tk.Label(header, text=vs_i18n.t("pill.stopped"), bg="#E9EEF0", fg=MUTED,
-                             font=(FONT, 9, "bold"), padx=12, pady=5)
-        self.pill.pack(side="right", anchor="n")
+        # Reserve right-side controls first so a long English title never squeezes them.
         self.lang_btn = tk.Button(
             header, text=vs_i18n.t("header.lang_toggle"), command=self._toggle_language,
             bg="#EEF4F5", fg=TEXT, activebackground="#DCEAEC", activeforeground=TEXT,
             relief="flat", bd=0, highlightthickness=0, padx=10, pady=4,
             font=(FONT, 9), cursor="hand2",
         )
-        self.lang_btn.pack(side="right", anchor="n", padx=(0, 8))
+        _bind_hover(self.lang_btn, "#EEF4F5", "#DFECEE")
+        self.lang_btn.pack(side="right", anchor="n", padx=(8, 0))
+        self.pill = tk.Label(header, text=vs_i18n.t("pill.stopped"), bg="#E9EEF0", fg=MUTED,
+                             font=(FONT, 9, "bold"), padx=12, pady=5)
+        self.pill.pack(side="right", anchor="n", padx=(0, 8))
+
+        title_box = tk.Frame(header, bg=BG)
+        title_box.pack(side="left", fill="x", expand=True, padx=(4, 6))
+        self._register_wrap(
+            tk.Label(title_box, text=vs_i18n.t("app.name"), bg=BG, fg=TEXT,
+                     font=(FONT, 13 if self.lang == "en" else 15, "bold"), justify="left", anchor="w"),
+            190,
+        ).pack(anchor="w")
+        self._register_wrap(
+            tk.Label(
+                title_box, text=vs_i18n.t("header.subtitle"),
+                bg=BG, fg=MUTED, font=(FONT, 8), justify="left", anchor="w",
+            ),
+            240,
+        ).pack(anchor="w", pady=(2, 0))
 
         # Control card
         body = self._card(content)
@@ -848,7 +1007,7 @@ class VolumeStudioApp:
 
     def _on_auto_toggle(self) -> None:
         self._schedule_save()
-        if self.auto_var.get():
+        if self.auto_var.get() and self.watcher is not None:
             self.watcher.tick()
 
     def _on_mute_click(self, _event=None) -> None:
@@ -872,7 +1031,10 @@ class VolumeStudioApp:
 
     def _relearn_examples(self) -> None:
         self._learning_error = ""
-        self.watcher.trigger(force=True)
+        if self.watcher is not None:
+            self.watcher.trigger(force=True)
+        else:
+            self.engine.log_key("log.engine_loading")
 
     # ---- typical-sound learning ----------------------------------------
     @staticmethod
@@ -913,6 +1075,10 @@ class VolumeStudioApp:
     def _start_learning_record(self) -> None:
         if self._learning_busy:
             return
+        if not self._engine_ready:
+            self.engine.log_key("log.engine_loading")
+            return
+        import vs_audio
         folder = vs_paths.ensure_examples_dir()
         stamp = time.strftime("%Y%m%d_%H%M%S")
         name = self._unique_example_name(folder, stamp)
@@ -1109,6 +1275,10 @@ class VolumeStudioApp:
             return
         if not selected:
             return
+        if not self._engine_ready:
+            self.engine.log_key("log.engine_loading")
+            return
+        import vs_core
         folder = vs_paths.ensure_examples_dir()
         res = vs_core.import_learning_files(folder, [Path(p) for p in selected])
         copied = res.get("copied", [])
@@ -1117,7 +1287,8 @@ class VolumeStudioApp:
         if copied:
             self._learning_error = ""
             self.engine.log_key("log.imported", count=len(copied))
-            self.watcher.trigger()
+            if self.watcher is not None:
+                self.watcher.trigger()
         if skipped:
             self.engine.log_key("log.import_skipped", count=len(skipped))
         if errors:
@@ -1195,6 +1366,10 @@ class VolumeStudioApp:
     def _toggle(self) -> None:
         if self._busy:
             return
+        if not self._engine_ready:
+            self._start_when_ready = True
+            self.engine.log_key("log.engine_loading")
+            return
         snap = self.state.snapshot()
         if snap["running"]:
             self._busy = True
@@ -1221,7 +1396,7 @@ class VolumeStudioApp:
         if self._closing:
             return
         try:
-            if hasattr(self, "watcher"):
+            if self.watcher is not None:
                 self.watcher.tick()
         except Exception:
             pass
@@ -1236,6 +1411,7 @@ class VolumeStudioApp:
     def _poll_once(self) -> None:
         if self._closing:
             return
+        self._check_engine_bootstrap()
         try:
             while True:
                 res = self.learn_results.get_nowait()
@@ -1245,7 +1421,8 @@ class VolumeStudioApp:
         except Exception:
             pass
         try:
-            self.watcher.poll()
+            if self.watcher is not None:
+                self.watcher.poll()
         except Exception:
             pass
         snap = self.state.snapshot()

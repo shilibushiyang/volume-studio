@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 APP_NAME = "音量平衡和私人音效控制（桌面版）"
-APP_VERSION = "0.2.6"
+APP_VERSION = "0.2.7"
 
 
 def is_frozen() -> bool:

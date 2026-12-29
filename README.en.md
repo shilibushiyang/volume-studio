@@ -8,14 +8,14 @@ A Manifest V3 extension for Edge / Chromium that processes the active tab's audi
 
 ![English popup screenshot](docs/popup-v0.2.6-en.png)
 
-Edge extension current version: **v0.2.7**; Windows desktop edition current version: **v0.2.6** (separate release, see below).
+Edge extension current version: **v0.2.7**; Windows desktop edition current version: **v0.2.7** (separate release, see below).
 
 ## Windows desktop edition (separate from the extension)
 
 The desktop edition is displayed as **Volume Balance & Private SFX Control (Desktop)** to distinguish it from the Edge extension. It processes Windows system audio (default playback device) with system volume balance, one-click mute, built-in laughter detection, and example-based sound learning (record up to 6 seconds or import files, and add sounds to suppress at any time). The UI can switch live between Chinese and English from the top-right button. The extension and desktop edition are independent.
 
-- Release tag: `desktop-v0.2.6` (the extension tag is `v0.2.7`)
-- Download: `volume-studio-desktop-v0.2.6.zip` ([Release](https://github.com/shilibushiyang/volume-studio/releases/tag/desktop-v0.2.6))
+- Release tag: `desktop-v0.2.7` (the extension tag is `v0.2.7`)
+- Download: `volume-studio-desktop-v0.2.7.zip` ([Release](https://github.com/shilibushiyang/volume-studio/releases/tag/desktop-v0.2.7); folder-based build: extract the full archive and keep the exe next to `_internal`)
 - Source and details: [`desktop/README.md`](desktop/README.md) · [English](desktop/README.en.md)
 
 ## Features
@@ -74,7 +74,7 @@ extension/            # Loadable MV3 extension source
   vendor/mediapipe/   # Local WASM runtime and license files
   icons/              # Extension icons 16/32/48/128
 docs/                 # Bilingual GitHub Pages site, privacy policies, screenshots
-desktop/              # Windows desktop edition source, manual, and build script (separate tag desktop-v0.2.6)
+desktop/              # Windows desktop edition source, manual, and build script (separate tag desktop-v0.2.7)
 README.md             # Chinese README (with English overview)
 README.en.md          # English README
 LICENSE

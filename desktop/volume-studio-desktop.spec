@@ -1,5 +1,5 @@
 # -*- mode: python ; coding: utf-8 -*-
-"""PyInstaller spec for the volume-studio Windows desktop edition (one-file exe)."""
+"""PyInstaller spec for the volume-studio Windows desktop edition (onedir, fast start)."""
 
 from pathlib import Path
 
@@ -7,7 +7,6 @@ from PyInstaller.utils.hooks import collect_all
 
 project = Path(SPECPATH).resolve()
 assets = project / "assets"
-site_packages = Path(__file__).resolve().parent.parent if "__file__" in globals() else None
 
 datas = [(str(assets), "assets")]
 binaries = []
@@ -32,7 +31,7 @@ for package in ("ai_edge_litert", "soundcard", "soundfile", "pycaw", "comtypes")
     except Exception as exc:  # pragma: no cover
         print(f"[spec] collect_all({package}) skipped: {exc}")
         continue
-    # Avoid duplicate/irrelevant docs & tests to keep the exe smaller.
+    # Avoid duplicate/irrelevant docs & tests to keep the bundle lean.
     def keep(path: str) -> bool:
         low = path.replace("\\", "/").lower()
         return not (low.endswith((".pyc", ".pyo")) or "/tests/" in low or "/__pyinstaller/" in low)
@@ -68,9 +67,8 @@ pyz = PYZ(a.pure)
 exe = EXE(
     pyz,
     a.scripts,
-    a.binaries,
-    a.datas,
     [],
+    exclude_binaries=True,
     name="音量平衡和私人音效控制-桌面版",
     debug=False,
     bootloader_ignore_signals=False,
@@ -85,4 +83,14 @@ exe = EXE(
     codesign_identity=None,
     entitlements_file=None,
     icon=str(assets / "app.ico"),
+)
+
+coll = COLLECT(
+    exe,
+    a.binaries,
+    a.datas,
+    strip=False,
+    upx=False,
+    upx_exclude=[],
+    name="volume-studio-desktop-v0.2.7",
 )

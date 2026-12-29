@@ -14,14 +14,14 @@ Read the full English documentation in [`README.en.md`](README.en.md), or view t
 
 ![界面截图](docs/screenshot-1280x800.png)
 
-Edge 插件当前版本：**v0.2.7**；Windows 桌面版当前版本：**v0.2.6**（独立发布，见下方）。
+Edge 插件当前版本：**v0.2.7**；Windows 桌面版当前版本：**v0.2.7**（独立发布，见下方）。
 
 ## Windows 桌面版（与插件版分开）
 
 桌面版显示名为「**音量平衡和私人音效控制（桌面版）**」，与 Edge 插件版「音量平衡和私人音效控制」区分。桌面版处理 Windows 系统声音（默认播放设备），支持系统音量平衡、一键静音、内置笑声检测和「典例学习」（录制 / 文件导入，可随时添加要屏蔽的声音），界面右上角可在中文 / English 之间实时切换。插件版与桌面版互不影响。
 
-- 发布标签：`desktop-v0.2.6`（插件版标签为 `v0.2.7`）
-- 下载：`volume-studio-desktop-v0.2.6.zip`（[Release](https://github.com/shilibushiyang/volume-studio/releases/tag/desktop-v0.2.6)）
+- 发布标签：`desktop-v0.2.7`（插件版标签为 `v0.2.7`）
+- 下载：`volume-studio-desktop-v0.2.7.zip`（[Release](https://github.com/shilibushiyang/volume-studio/releases/tag/desktop-v0.2.7)；目录版需完整解压，双击 exe 并与同目录 `_internal` 放在一起）
 - 源码与详细说明：[`desktop/README.md`](desktop/README.md) · [English](desktop/README.en.md)
 
 ## 功能
@@ -79,7 +79,7 @@ extension/            # 可直接加载的 MV3 扩展源码
   vendor/mediapipe/   # 本地 WASM 运行时与许可文件
   icons/              # 扩展图标 16/32/48/128
 docs/                 # GitHub Pages 中英文首页、隐私政策、展示截图
-desktop/              # Windows 桌面版源码、使用说明与构建脚本（独立发布标签 desktop-v0.2.6）
+desktop/              # Windows 桌面版源码、使用说明与构建脚本（独立发布标签 desktop-v0.2.7）
 README.md             # 中文 README（含英文简介）
 README.en.md          # English README
 LICENSE

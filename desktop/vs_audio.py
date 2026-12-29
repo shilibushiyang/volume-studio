@@ -703,6 +703,7 @@ class DuckThread(threading.Thread):
         base = 0.0
         owning = False
         last_set: float | None = None
+        last_write_t = 0.0
         applied = 1.0
         proc = vs_core.BalanceProcessor()
         try:
@@ -750,15 +751,18 @@ class DuckThread(threading.Thread):
                     last_set = current
                     applied = 1.0
                     engine.state.update(base_volume=base)
-                elif last_set is not None and abs(current - last_set) > 0.015:
-                    # The user dragged the system volume outside our control;
-                    # treat the new effective level as their intended base.
-                    if 0.1 < applied < 4.0:
-                        base = max(0.0, min(1.0, current / applied))
-                    else:
-                        base = max(0.0, min(1.0, current))
-                    engine.state.update(base_volume=base)
-                    last_set = current
+                elif (last_set is not None and desired_mult >= 0.2
+                      and (time.monotonic() - last_write_t) > 0.15):
+                    # Treat as an external user volume change only when we did not just
+                    # write the endpoint ourselves and the difference exceeds relative
+                    # dB-step quantization noise (absolute 0.015 misfires on low volumes).
+                    tol = max(0.015, last_set * 0.25)
+                    if abs(current - last_set) > tol:
+                        if applied > 0.25:
+                            base = max(0.0, min(1.0, current / applied))
+                        else:
+                            base = max(0.0, min(1.0, current))
+                        engine.state.update(base_volume=base)
 
                 target = max(0.0, min(1.0, base * desired_mult))
                 if abs(current - target) <= max(target * 0.015, 1e-7):
@@ -768,6 +772,7 @@ class DuckThread(threading.Thread):
                     new_level = target + (current - target) * (1.0 - blend)
                 if abs(new_level - current) > 1e-7:
                     vol.SetMasterVolumeLevelScalar(max(0.0, min(1.0, new_level)), None)
+                    last_write_t = time.monotonic()
                     current = float(vol.GetMasterVolumeLevelScalar())
                 last_set = current
                 applied = (current / base) if base > 1e-5 else 0.0
@@ -791,6 +796,7 @@ class DuckThread(threading.Thread):
             if owning and vol is not None:
                 try:
                     vol.SetMasterVolumeLevelScalar(max(0.0, min(1.0, base)), None)
+                    time.sleep(0.05)
                     engine.state.update(
                         master_volume=float(vol.GetMasterVolumeLevelScalar()),
                         base_volume=base,

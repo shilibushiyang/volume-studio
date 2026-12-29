@@ -1,6 +1,6 @@
-# 音量平衡和私人音效控制（桌面版） v0.2.6
+# 音量平衡和私人音效控制（桌面版） v0.2.7
 
-本目录是桌面版程序（可打包为单文件 exe）的源码与构建脚本。显示名「音量平衡和私人音效控制（桌面版）」，与 Edge 扩展版「音量平衡和私人音效控制」区分；工程名 `volume-studio`，GitHub 发布标签使用 `desktop-v0.2.6`，不占用插件版的 `v0.2.6` 标签。
+本目录是桌面版程序（目录版 / onedir 打包，启动更快）的源码与构建脚本。显示名「音量平衡和私人音效控制（桌面版）」，与 Edge 扩展版「音量平衡和私人音效控制」区分；工程名 `volume-studio`，当前版本为 `v0.2.7`（已发布到 GitHub Release `desktop-v0.2.7`）。
 
 界面支持 **中文 / English** 实时切换：右上角语言按钮切换后立即重绘整个界面，并保存到 `设置.json` 的 `language`（`zh` / `en`）；首次启动默认跟随 Windows 显示语言（中文系统用中文，其他系统用英文）。English README: [`README.en.md`](README.en.md)。
 
@@ -14,7 +14,7 @@
   2. 典例学习：在界面里“录制当前声音（6 秒）”或“从文件学习…”加入声音，也可以把文件放进 exe 同目录 `典例/` 文件夹自动学习；文件增删改会自动重新学习，不需要重启或手动训练。
 - 检测到目标声音时平滑压低系统主音量（−30～−90 dB 可选，默认 −70 dB，约等于静音），结束后自动恢复。
 - 仅调整系统音量（增益 / 动态 / 响度），不变调、不变速、不改动任何音频文件；所有检测与特征计算都在本机，不上传。
-- 界面底部声明：免费开源 · 禁止倒卖或付费出售 · v0.2.6。
+- 界面底部声明：免费开源 · 禁止倒卖或付费出售 · v0.2.7。
 
 ## 界面分区（与 Edge 插件对应）
 
@@ -45,8 +45,8 @@
 
 ## 下载
 
-- GitHub Release：[`desktop-v0.2.6`](https://github.com/shilibushiyang/volume-studio/releases/tag/desktop-v0.2.6)
-- 下载 `volume-studio-desktop-v0.2.6.zip` 并解压，双击里面的 `音量平衡和私人音效控制-桌面版.exe`。
+- GitHub Release：[`desktop-v0.2.7`](https://github.com/shilibushiyang/volume-studio/releases/tag/desktop-v0.2.7)
+- 发布压缩包：`dist\volume-studio-desktop-v0.2.7.zip`（与上方 `desktop-v0.2.7` Release 附件一致）。下载并完整解压后，双击里面的 `音量平衡和私人音效控制-桌面版.exe`（需与同目录 `_internal` 放在一起，不要单独拷走 exe，可在桌面建快捷方式）。
 - 压缩包内已附带 `使用说明.txt`、`使用说明_EN.txt`、`LICENSE` 和 `典例\说明.txt`（中英双语）。
 
 ## 从源码运行
@@ -59,13 +59,13 @@ python -m venv .venv
 .\.venv\Scripts\python.exe main.py
 ```
 
-## 构建单文件 exe
+## 构建目录版 exe（onedir，快速启动）
 
 ```powershell
 .\.venv\Scripts\python.exe -m PyInstaller --noconfirm --clean volume-studio-desktop.spec --distpath dist --workpath build
 ```
 
-输出：`dist\音量平衡和私人音效控制-桌面版.exe`（单文件，约 52 MB）。发布用的 zip（`volume-studio-desktop-v0.2.6.zip`）在 exe 旁放置 `典例\说明.txt`、`使用说明.txt`、`使用说明_EN.txt`、`LICENSE` 即可。
+输出目录：`dist\volume-studio-desktop-v0.2.7\`，内含 `音量平衡和私人音效控制-桌面版.exe`（约 8 MB）与 `_internal\`（依赖库与模型资源）。目录版免去每次启动解压约 52 MB 的开销，首窗用标准库先行渲染，模型与音频引擎在后台线程加载。发布用的 zip（`volume-studio-desktop-v0.2.7.zip`）需包含整个目录结构（exe、`_internal\`、`典例\说明.txt`、`使用说明.txt`、`使用说明_EN.txt`、`LICENSE`），且**不要**打包用户的 `设置.json`；用户自行移动时请保持 exe 与 `_internal` 在同一目录（可用快捷方式）。
 
 ## 设置与命令行自检
 

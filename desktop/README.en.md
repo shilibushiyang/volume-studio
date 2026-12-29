@@ -1,6 +1,6 @@
-# Volume Balance & Private SFX Control (Desktop) v0.2.6
+# Volume Balance & Private SFX Control (Desktop) v0.2.7
 
-This folder contains the Windows desktop edition (source + single-file exe build). Its display name is **Volume Balance & Private SFX Control (Desktop)**, distinct from the Edge extension **音量平衡和私人音效控制**; the project name is `volume-studio`, and the desktop GitHub release tag is `desktop-v0.2.6` so the extension's `v0.2.6` tag stays untouched.
+This folder contains the Windows desktop edition (source + onedir folder-bundle build for fast startup). Its display name is **Volume Balance & Private SFX Control (Desktop)**, distinct from the Edge extension **音量平衡和私人音效控制**; the project name is `volume-studio`, current version is `v0.2.7` (released on GitHub as `desktop-v0.2.7`).
 
 The UI supports **live Chinese / English switching**: the button at the top-right redraws the whole UI immediately and saves `language` (`zh` / `en`) to `设置.json`. First launch follows the Windows display language (Chinese Windows → Chinese, others → English). Chinese README: [`README.md`](README.md).
 
@@ -14,7 +14,7 @@ The UI supports **live Chinese / English switching**: the button at the top-righ
   2. Example learning: record the current sound (6 seconds) or learn from files in the UI, or simply drop files into the `典例/` folder next to the exe. New, changed, or removed files are re-learned automatically — no restart or manual training.
 - When a target sound is detected, system master volume is smoothly lowered (−30 to −90 dB, default −70 dB, near silence) and restored afterwards.
 - Adjusts system volume only (gain / dynamics / loudness); no pitch or speed change, no audio files modified. All detection and feature extraction run locally; nothing is uploaded.
-- Footer notice: Free & open source · Resale or paid distribution prohibited · v0.2.6.
+- Footer notice: Free & open source · Resale or paid distribution prohibited · v0.2.7.
 
 ## UI sections (matching the Edge extension)
 
@@ -45,8 +45,8 @@ The desktop app cannot inject a filter into other applications' audio streams, s
 
 ## Download
 
-- GitHub Release: [`desktop-v0.2.6`](https://github.com/shilibushiyang/volume-studio/releases/tag/desktop-v0.2.6)
-- Download `volume-studio-desktop-v0.2.6.zip`, extract it, and double-click `音量平衡和私人音效控制-桌面版.exe`.
+- GitHub Release: [`desktop-v0.2.7`](https://github.com/shilibushiyang/volume-studio/releases/tag/desktop-v0.2.7)
+- Release archive: `dist\volume-studio-desktop-v0.2.7.zip` (matches the `desktop-v0.2.7` Release asset). Extract the full archive and double-click `音量平衡和私人音效控制-桌面版.exe` (keep it next to `_internal`; do not copy the exe alone — use a desktop shortcut instead).
 - The archive includes `使用说明.txt`, `使用说明_EN.txt`, `LICENSE`, and `典例\说明.txt` (bilingual).
 
 ## Run from source
@@ -59,13 +59,13 @@ python -m venv .venv
 .\.venv\Scripts\python.exe main.py
 ```
 
-## Build single-file exe
+## Build folder-bundle exe (onedir, fast startup)
 
 ```powershell
 .\.venv\Scripts\python.exe -m PyInstaller --noconfirm --clean volume-studio-desktop.spec --distpath dist --workpath build
 ```
 
-Output: `dist\音量平衡和私人音效控制-桌面版.exe` (single file, about 52 MB). For the release zip (`volume-studio-desktop-v0.2.6.zip`), place `典例\说明.txt`, `使用说明.txt`, `使用说明_EN.txt`, and `LICENSE` next to the exe.
+Output folder: `dist\volume-studio-desktop-v0.2.7\`, containing `音量平衡和私人音效控制-桌面版.exe` (~8 MB) and `_internal\` (dependencies and model assets). Onedir skips unpacking ~52 MB on every launch, renders the first window with stdlib only, and loads the model/audio engine on a background thread. The release zip (`volume-studio-desktop-v0.2.7.zip`) must include the whole folder layout (exe, `_internal\`, `典例\说明.txt`, `使用说明.txt`, `使用说明_EN.txt`, `LICENSE`) and must NOT include the user's `设置.json`. Keep `_internal` next to the exe (use shortcuts instead of moving the exe alone).
 
 ## Settings and CLI self-tests
 
