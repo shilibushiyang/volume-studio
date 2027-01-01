@@ -37,7 +37,7 @@
 - `src/offscreen.js`：浏览器适配层，抓取标签页音频、Web Audio 链路、加载本地 YAMNet 分类器。
 - `src/worklet.js`：AudioWorklet，执行增益包络与 16 kHz PCM 输出。
 - `src/popup.*`：界面。
-- `models/yamnet.tflite`：随扩展打包的 YAMNet 模型（约 3.94 MB）。
+- `models/yamnet.tflite`：随扩展打包的 YAMNet 模型（约 3.94 MB；归属声明见 `models/NOTICE.txt`，来源 <https://tfhub.dev/google/yamnet/1>）。
 - `models/laughter-calibration.json`：由 22 个压制参考 WAV 离线校准出的类别分组、阈值（0.04）、保持时间（1500 ms）、说话/音乐保护、触发确认与纯音乐延续规则。运行时只读该 JSON，不读取任何样本目录。
 
 ## 检测说明
@@ -59,4 +59,4 @@
 
 ## 许可证
 
-本项目源码采用 PolyForm Noncommercial License 1.0.0：允许个人学习、研究等非商业用途，禁止未经书面许可的商业转售、收费分发或打包上架。完整条款见本目录 `LICENSE`（与仓库根目录一致）；商业授权请通过 GitHub 仓库 Issues 联系维护者。第三方组件（MediaPipe、YAMNet 等）遵循各自许可，见 `vendor/mediapipe/LICENSE` 与 `NOTICE`。
+本项目源码采用 PolyForm Noncommercial License 1.0.0：允许个人学习、研究等非商业用途，禁止未经书面许可的商业转售、收费分发或打包上架。完整条款见本目录 `LICENSE`（与仓库根目录一致）；商业授权请通过 GitHub 仓库 Issues 联系维护者。第三方组件遵循各自许可：预训练模型 `models/yamnet.tflite` 来自 Google YAMNet（Google LLC，Apache License 2.0，来源 <https://tfhub.dev/google/yamnet/1>，见 `models/NOTICE.txt`）；MediaPipe 运行库见 `vendor/mediapipe/LICENSE` 与 `NOTICE`（许可原文副本见 `vendor/mediapipe/LICENSE`，附 `THIRD_PARTY_LICENSES/Apache-2.0.txt`）。汇总说明见本目录 `THIRD_PARTY_NOTICES.md`。上述非商业限制仅适用于本项目自有代码，不改变第三方组件的许可。

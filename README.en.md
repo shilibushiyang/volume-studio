@@ -70,11 +70,13 @@ extension/            # Loadable MV3 extension source
   _locales/           # English (default) and Simplified Chinese strings
   core/               # Pure JS: settings.js / detector.js / gain-policy.js (no chrome.* dependencies)
   src/                # background / offscreen / worklet / popup
-  models/             # yamnet.tflite and laughter calibration JSON
+  models/             # yamnet.tflite, model attribution NOTICE.txt, and laughter calibration JSON
   vendor/mediapipe/   # Local WASM runtime and license files
   icons/              # Extension icons 16/32/48/128
 docs/                 # Bilingual GitHub Pages site, privacy policies, screenshots
 desktop/              # Windows desktop edition source, manual, and build script (separate tag desktop-v0.2.7)
+THIRD_PARTY_NOTICES.md    # Third-party components, model sources, and license notices (bilingual)
+THIRD_PARTY_LICENSES/     # Full Apache License 2.0 text (third-party license copy)
 README.md             # Chinese README (with English overview)
 README.en.md          # English README
 LICENSE
@@ -95,4 +97,4 @@ This project uses the **PolyForm Noncommercial License 1.0.0**:
 - **Commercial use is prohibited** without written permission, including repackaging, reselling, charging others, or including it in a paid service.
 - For commercial licensing, contact the maintainer through this repository's Issues.
 
-Third-party components (MediaPipe, YAMNet, etc.) remain under their respective licenses; see `extension/vendor/mediapipe/LICENSE` and `NOTICE`, and the original model source pages.
+Third-party components (Google YAMNet model, Google MediaPipe runtime, etc.) remain under their respective licenses (Apache License 2.0); see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md), `extension/vendor/mediapipe/LICENSE`, and `NOTICE` for the full list, copyright attribution, and sources. YAMNet model page: <https://tfhub.dev/google/yamnet/1>. The noncommercial restriction above applies only to this project's original code and does not alter third-party licenses.

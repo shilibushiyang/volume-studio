@@ -1,0 +1,9 @@
+yamnet.tflite, yamnet_class_map.csv — YAMNet audio event classification model and class map
+Copyright Google LLC (The TensorFlow Authors).
+Source: https://tfhub.dev/google/yamnet/1
+License: Apache License, Version 2.0
+
+Full license text: THIRD_PARTY_LICENSES/Apache-2.0.txt (archive root)
+See also: THIRD_PARTY_NOTICES.md (archive root)
+
+This desktop edition bundles the unmodified pretrained model for local laughter detection and feature extraction.

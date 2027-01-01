@@ -75,11 +75,13 @@ extension/            # 可直接加载的 MV3 扩展源码
   _locales/           # 中英文名称与命令本地化
   core/               # 纯 JS：settings.js / detector.js / gain-policy.js（无 chrome.* 依赖，可在 Node 复用）
   src/                # background / offscreen / worklet / popup
-  models/             # yamnet.tflite 与笑声判定校准 JSON
+  models/             # yamnet.tflite、模型归属声明 NOTICE.txt 与笑声判定校准 JSON
   vendor/mediapipe/   # 本地 WASM 运行时与许可文件
   icons/              # 扩展图标 16/32/48/128
 docs/                 # GitHub Pages 中英文首页、隐私政策、展示截图
 desktop/              # Windows 桌面版源码、使用说明与构建脚本（独立发布标签 desktop-v0.2.7）
+THIRD_PARTY_NOTICES.md    # 第三方组件、模型来源与许可声明（中英）
+THIRD_PARTY_LICENSES/     # Apache License 2.0 全文（第三方组件许可原文）
 README.md             # 中文 README（含英文简介）
 README.en.md          # English README
 LICENSE
@@ -101,4 +103,4 @@ LICENSE
 - **禁止**未经书面许可将本软件、修改版或衍生作品用于商业目的，包括打包上架、转售、向他人收费或作为付费服务的一部分；
 - 如需商业授权，请通过本仓库的 Issues 联系维护者。
 
-第三方组件（MediaPipe、YAMNet 模型等）仍受其各自许可证约束，详见 `extension/vendor/mediapipe/LICENSE` 与 `NOTICE` 以及模型原始来源页面。
+第三方组件（Google YAMNet 模型、Google MediaPipe 运行时等）仍受其各自许可证（Apache License 2.0）约束，完整清单、版权归属与来源见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)、`extension/vendor/mediapipe/LICENSE` 与 `NOTICE`；YAMNet 模型原始页面：<https://tfhub.dev/google/yamnet/1>。上述非商业限制仅适用于本项目自有代码，不改变第三方组件的许可。

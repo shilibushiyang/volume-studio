@@ -52,3 +52,6 @@
   “音量平衡和私人音效控制-桌面版.exe” --self-test
   “音量平衡和私人音效控制-桌面版.exe” --engine-test
 会在 exe 同目录生成 desktop-selftest.json / desktop-engine-test.json。
+
+八、第三方组件与许可
+本程序内置 Google YAMNet 音频事件分类模型（Google LLC，Apache License 2.0，来源 https://tfhub.dev/google/yamnet/1），并使用 ai-edge-litert、NumPy、soundcard、soundfile（附带 libsndfile，LGPL-2.1）、pycaw、comtypes 等开源运行库。各组件版权与许可原文见随包的 THIRD_PARTY_NOTICES.md、THIRD_PARTY_LICENSES\Apache-2.0.txt 以及 _internal 内各 *.dist-info\licenses 文件夹。免费开源、禁止倒卖或付费出售（PolyForm Noncommercial 1.0.0）仅适用于本程序自有代码，第三方组件仍遵循各自许可。

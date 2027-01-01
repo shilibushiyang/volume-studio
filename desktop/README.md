@@ -47,7 +47,7 @@
 
 - GitHub Release：[`desktop-v0.2.7`](https://github.com/shilibushiyang/volume-studio/releases/tag/desktop-v0.2.7)
 - 发布压缩包：`dist\volume-studio-desktop-v0.2.7.zip`（与上方 `desktop-v0.2.7` Release 附件一致）。下载并完整解压后，双击里面的 `音量平衡和私人音效控制-桌面版.exe`（需与同目录 `_internal` 放在一起，不要单独拷走 exe，可在桌面建快捷方式）。
-- 压缩包内已附带 `使用说明.txt`、`使用说明_EN.txt`、`LICENSE` 和 `典例\说明.txt`（中英双语）。
+- 压缩包内已附带 `使用说明.txt`、`使用说明_EN.txt`、`LICENSE`、`THIRD_PARTY_NOTICES.md`、`THIRD_PARTY_LICENSES\Apache-2.0.txt` 和 `典例\说明.txt`（中英双语）。
 
 ## 从源码运行
 
@@ -65,7 +65,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m PyInstaller --noconfirm --clean volume-studio-desktop.spec --distpath dist --workpath build
 ```
 
-输出目录：`dist\volume-studio-desktop-v0.2.7\`，内含 `音量平衡和私人音效控制-桌面版.exe`（约 8 MB）与 `_internal\`（依赖库与模型资源）。目录版免去每次启动解压约 52 MB 的开销，首窗用标准库先行渲染，模型与音频引擎在后台线程加载。发布用的 zip（`volume-studio-desktop-v0.2.7.zip`）需包含整个目录结构（exe、`_internal\`、`典例\说明.txt`、`使用说明.txt`、`使用说明_EN.txt`、`LICENSE`），且**不要**打包用户的 `设置.json`；用户自行移动时请保持 exe 与 `_internal` 在同一目录（可用快捷方式）。
+输出目录：`dist\volume-studio-desktop-v0.2.7\`，内含 `音量平衡和私人音效控制-桌面版.exe`（约 8 MB）与 `_internal\`（依赖库与模型资源）。目录版免去每次启动解压约 52 MB 的开销，首窗用标准库先行渲染，模型与音频引擎在后台线程加载。发布用的 zip（`volume-studio-desktop-v0.2.7.zip`）需包含整个目录结构（exe、`_internal\`、`典例\说明.txt`、`使用说明.txt`、`使用说明_EN.txt`、`LICENSE`、`THIRD_PARTY_NOTICES.md`、`THIRD_PARTY_LICENSES\Apache-2.0.txt`），其中 `_internal\assets\NOTICE-yamnet.txt` 由 `assets\` 目录自动打包，且**不要**打包用户的 `设置.json`；用户自行移动时请保持 exe 与 `_internal` 在同一目录（可用快捷方式）。
 
 ## 设置与命令行自检
 
@@ -73,10 +73,14 @@ python -m venv .venv
 - `--self-test`：离线自检（模型资源、521 类输出、1024 维特征、内置门控、合成典例学习、匹配器、音量平衡策略、典例导入 / WAV 写出、音频后端导入），结果写入 `desktop-selftest.json`（可用 `--self-test-out <路径>` 指定）。
 - `--engine-test`：实时冒烟测试（WASAPI 回环约 3 秒 + 主音量设置与恢复往返），结果写入 `desktop-engine-test.json`。
 
+## 第三方组件与许可
+
+桌面版内置 Google YAMNet 音频事件分类模型（`_internal\assets\yamnet.tflite`、`yamnet_class_map.csv`，Google LLC，Apache License 2.0，来源 <https://tfhub.dev/google/yamnet/1>，归属声明见 `_internal\assets\NOTICE-yamnet.txt`），并随包使用以下开源 Python 运行库：`ai-edge-litert`（Apache License 2.0）、`NumPy` / `soundcard` / `soundfile`（BSD-3-Clause；`soundfile` 附带 `libsndfile`，LGPL-2.1，见 `_internal\_soundfile_data\COPYING`）、`pycaw`（MIT）、`comtypes`（MIT）等。各库许可原文位于 `_internal\<包名>.dist-info\licenses\`。完整清单与说明见随包的 `THIRD_PARTY_NOTICES.md`、`THIRD_PARTY_LICENSES\Apache-2.0.txt` 及仓库根目录 `THIRD_PARTY_NOTICES.md`。PolyForm Noncommercial 1.0.0 仅适用于本项目自有代码，第三方组件仍受其各自许可约束。
+
 ## 已知限制
 
 - 调整的是系统默认播放设备的**主音量**，不是单个应用会话；多个应用同时发声时会一起变安静；无法实现插件版那种样本级真峰值限制。
 - 停止监听、关闭窗口或程序异常时会恢复原音量；若进程被任务管理器强制结束，系统音量可能停在压低状态，需要手动调回。
 - 压制或平衡期间手动拖动系统音量，程序会把它当作新的基准音量。
 - 未购买代码签名证书，Windows SmartScreen 可能提示“未知发布者”。
-- 许可：PolyForm Noncommercial 1.0.0（见仓库根目录 `LICENSE`），免费开源，禁止倒卖或付费出售。
+- 许可：PolyForm Noncommercial 1.0.0（见仓库根目录 `LICENSE`），免费开源，禁止倒卖或付费出售；第三方组件许可见上一节「第三方组件与许可」。

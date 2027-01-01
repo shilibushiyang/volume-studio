@@ -47,7 +47,7 @@ The desktop app cannot inject a filter into other applications' audio streams, s
 
 - GitHub Release: [`desktop-v0.2.7`](https://github.com/shilibushiyang/volume-studio/releases/tag/desktop-v0.2.7)
 - Release archive: `dist\volume-studio-desktop-v0.2.7.zip` (matches the `desktop-v0.2.7` Release asset). Extract the full archive and double-click `音量平衡和私人音效控制-桌面版.exe` (keep it next to `_internal`; do not copy the exe alone — use a desktop shortcut instead).
-- The archive includes `使用说明.txt`, `使用说明_EN.txt`, `LICENSE`, and `典例\说明.txt` (bilingual).
+- The archive includes `使用说明.txt`, `使用说明_EN.txt`, `LICENSE`, `THIRD_PARTY_NOTICES.md`, `THIRD_PARTY_LICENSES\Apache-2.0.txt`, and `典例\说明.txt` (bilingual).
 
 ## Run from source
 
@@ -65,7 +65,7 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m PyInstaller --noconfirm --clean volume-studio-desktop.spec --distpath dist --workpath build
 ```
 
-Output folder: `dist\volume-studio-desktop-v0.2.7\`, containing `音量平衡和私人音效控制-桌面版.exe` (~8 MB) and `_internal\` (dependencies and model assets). Onedir skips unpacking ~52 MB on every launch, renders the first window with stdlib only, and loads the model/audio engine on a background thread. The release zip (`volume-studio-desktop-v0.2.7.zip`) must include the whole folder layout (exe, `_internal\`, `典例\说明.txt`, `使用说明.txt`, `使用说明_EN.txt`, `LICENSE`) and must NOT include the user's `设置.json`. Keep `_internal` next to the exe (use shortcuts instead of moving the exe alone).
+Output folder: `dist\volume-studio-desktop-v0.2.7\`, containing `音量平衡和私人音效控制-桌面版.exe` (~8 MB) and `_internal\` (dependencies and model assets). Onedir skips unpacking ~52 MB on every launch, renders the first window with stdlib only, and loads the model/audio engine on a background thread. The release zip (`volume-studio-desktop-v0.2.7.zip`) must include the whole folder layout (exe, `_internal\`, `典例\说明.txt`, `使用说明.txt`, `使用说明_EN.txt`, `LICENSE`, `THIRD_PARTY_NOTICES.md`, `THIRD_PARTY_LICENSES\Apache-2.0.txt`); `_internal\assets\NOTICE-yamnet.txt` is bundled automatically from the `assets\` directory. It must NOT include the user's `设置.json`. Keep `_internal` next to the exe (use shortcuts instead of moving the exe alone).
 
 ## Settings and CLI self-tests
 
@@ -73,10 +73,14 @@ Output folder: `dist\volume-studio-desktop-v0.2.7\`, containing `音量平衡和
 - `--self-test`: offline checks (model assets, 521 outputs, 1024-dim embeddings, built-in gate, synthetic example learning, matcher, balance policy, example import / WAV writer, audio backend imports). Writes `desktop-selftest.json` (or `--self-test-out <path>`).
 - `--engine-test`: live smoke test (WASAPI loopback ~3 s + master volume set/restore round trip), writes `desktop-engine-test.json`.
 
+## Third-party components and licenses
+
+The desktop edition bundles the Google YAMNet audio event classification model (`_internal\assets\yamnet.tflite`, `yamnet_class_map.csv`, Google LLC, Apache License 2.0, source <https://tfhub.dev/google/yamnet/1>; attribution in `_internal\assets\NOTICE-yamnet.txt`) and uses these open-source Python runtime libraries: `ai-edge-litert` (Apache License 2.0), `NumPy` / `soundcard` / `soundfile` (BSD-3-Clause; `soundfile` bundles `libsndfile`, LGPL-2.1, see `_internal\_soundfile_data\COPYING`), `pycaw` (MIT), `comtypes` (MIT), and others. License texts live under `_internal\<package>.dist-info\licenses\`. See the bundled `THIRD_PARTY_NOTICES.md`, `THIRD_PARTY_LICENSES\Apache-2.0.txt`, and the repository root `THIRD_PARTY_NOTICES.md` for the full list. PolyForm Noncommercial 1.0.0 applies only to this project's original code; third-party components remain under their own licenses.
+
 ## Known limitations
 
 - Adjusts the **master volume** of the default playback device, not individual app sessions; all apps get quieter together. Sample-level true-peak limiting like the extension is not possible.
 - Stopping, closing the window, or an abnormal exit restores the original volume; if the process is force-killed from Task Manager, system volume may stay lowered — raise it manually.
 - Dragging system volume during suppression or balancing makes the app treat that position as the new base volume.
 - No code-signing certificate is purchased, so Windows SmartScreen may warn "Unknown publisher".
-- License: PolyForm Noncommercial 1.0.0 (see `LICENSE` at the repository root). Free and open source; resale or paid distribution is prohibited.
+- License: PolyForm Noncommercial 1.0.0 (see `LICENSE` at the repository root). Free and open source; resale or paid distribution is prohibited. For third-party components, see "Third-party components and licenses" above.
